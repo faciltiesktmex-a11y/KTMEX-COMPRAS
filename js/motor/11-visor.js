@@ -63,7 +63,7 @@
 (function(){
   try{
     var GONE={mine:1,hub:1};
-    function reqOnly(){ try{ var p=profile(); return !(p.roles||[]).includes('req') && !ktSw(); }catch(e){ return false; } }
+    function reqOnly(){ try{ var p=profile(); if(p.admin) return false; return !(p.roles||[]).includes('req') && !ktSw(); }catch(e){ return false; } }
     function fix(t){ if(GONE[t]) return 'inbox'; if(t==='new' && reqOnly()) return 'inbox'; if(t==='budget'){ try{ if(window.__budAccess && !window.__budAccess()) return 'inbox'; }catch(e){} } return t; }
     var _st=setTab; setTab=function(t){ return _st.call(this,fix(t)); };
     KXH.fixTab=fix;   /* paso de render */

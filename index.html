@@ -74,11 +74,28 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
   </div>
 </section>
 
+<section id="pwShell" class="hidden" style="position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#eaf2fb,#f7f9fc)">
+  <div class="login-card">
+    <div class="login-brand"><img src="assets/icon-192.png" alt="KTMEX"><div><strong>COMPRAS KTMEX</strong><small>Primer ingreso</small></div></div>
+    <h1>Cree su contraseña</h1><p class="login-sub" id="pwWho">Su contraseña es temporal. Elija una nueva para continuar.</p>
+    <div id="pwMsg" class="msg hidden"></div>
+    <form id="pwForm">
+      <div class="field"><label for="pwCur">Contraseña temporal</label><input id="pwCur" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="pwNew">Contraseña nueva</label><input id="pwNew" type="password" autocomplete="new-password" required minlength="10"></div>
+      <div class="field"><label for="pwNew2">Confirme la contraseña nueva</label><input id="pwNew2" type="password" autocomplete="new-password" required minlength="10"></div>
+      <p class="login-sub" style="margin:0 0 12px;font-size:12px">Mínimo 10 caracteres, con letras y números.</p>
+      <button class="btn" id="pwBtn" style="width:100%">Guardar y entrar</button>
+      <button type="button" id="pwCancel" style="width:100%;margin-top:8px;border:0;background:transparent;color:#53647d;font-weight:700">Salir</button>
+    </form>
+  </div>
+</section>
+
 <section id="portal" class="hidden">
   <aside class="side-nav">
     <button class="nav-item active" data-nav="home"><span class="ni">⌂</span><span>Inicio</span></button>
     <button class="nav-item" data-nav="rfq"><span class="ni">🛒</span><span>Cotización</span></button>
     <button class="nav-item" data-nav="inbox"><span class="ni">▣</span><span>Bandeja</span></button>
+    <button class="nav-item hidden" data-nav="admin" id="navAdmin"><span class="ni">⚙</span><span>Administración</span></button>
     <div class="nav-sep"></div>
     <div class="lang"><button class="active" data-lang="es">ES</button><button data-lang="en">EN</button><button data-lang="ja">JA</button></div>
     <div class="profile-dot" id="avatar">AD</div>
@@ -86,7 +103,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
     <div class="nav-tools"><button title="Ajustes">⚙</button><button title="Tema">☾</button><button title="Avisos">♧</button></div>
     <div class="clock" id="clock">09:58 a.m.<small>17 dic</small></div>
     <button class="nav-logout" id="logout"><span style="font-size:19px">⇥</span><span>Salir</span></button>
-    <span class="nav-caption">V3.0</span>
+    <span class="nav-caption">V3.1</span>
   </aside>
 
   <main class="portal-main" id="homeView">
@@ -108,10 +125,11 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
           <button class="quick" data-go="mine"><span class="qico">◎</span>Seguimiento de mis solicitudes</button>
           <button class="quick" data-go="budget"><span class="qico">▥</span>Presupuesto por área</button>
           <button class="quick" data-go="docs"><span class="qico">✓</span>Facturas y recepción</button>
+          <button class="quick hidden" data-admin="1" id="quickAdmin"><span class="qico">⚙</span>Administración de usuarios</button>
         </div>
       </div>
       <div class="hero-right">
-        <div class="hero-tag"><strong>Inicio</strong><small>Compras KTMEX · V3.0</small></div>
+        <div class="hero-tag"><strong>Inicio</strong><small>Compras KTMEX · V3.1</small></div>
         <svg class="poly" viewBox="0 0 700 700" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 700,0 700,700 220,700 350,500 180,310" fill="#1764c8"/><polygon points="0,0 360,0 180,310 0,430" fill="#55b2ff"/><polygon points="360,0 700,0 700,270 470,320 180,310" fill="#2879db"/><polygon points="180,310 470,320 700,520 700,700 220,700 350,500" fill="#0c3c91" opacity=".55"/></svg>
         <div class="orbit o1">▤</div><div class="orbit o2">♧</div><div class="orbit o3">🛒</div><div class="orbit o4">▣</div>
         <svg class="world" viewBox="0 0 800 360" aria-label="Red logística global">
@@ -126,7 +144,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
         </svg>
         <span class="pin-label pin-mx">MÉXICO</span><span class="pin-label pin-jp">JAPÓN</span>
       </div>
-      <div class="home-footer">KTMEX · Sistema de gestión de compras · V3.0</div>
+      <div class="home-footer">KTMEX · Sistema de gestión de compras · V3.1</div>
     </section>
   </main>
   <section id="moduleView">
@@ -137,9 +155,10 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
 
 
 <script src="config.js"></script>
+<script src="js/core/admin.js?v3.1.0"></script>
 <script>
 (() => {
- /* KTMEX Compras V3.0 · Portal: sesión, navegación y puente seguro hacia Apps Script */
+ /* KTMEX Compras V3.1 · Portal: sesión, navegación y puente seguro hacia Apps Script */
  const API = window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL;
  const $ = id => document.getElementById(id);
  let TOKEN='', USER=null, FRAME_READY=false, PENDING_TAB='new', PENDING_SEC=null, CURRENT_LANG='es', CURRENT_MODULE='';
@@ -158,8 +177,31 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
    const name=USER.display_name||USER.username;
    $('profileName').textContent=name;
    $('avatar').textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+   const adm=!!USER.can_admin; $('navAdmin').classList.toggle('hidden',!adm); $('quickAdmin').classList.toggle('hidden',!adm);
    tick();
  }
+ window.KTP={ api:(a,p)=>api(a,p) };
+ function saveSession(){ try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify({t:TOKEN,u:USER})); }catch(e){} }
+ function pwMessage(text,isError){ const n=$('pwMsg'); n.textContent=text; n.className='msg'+(isError?' error':''); n.classList.remove('hidden'); }
+ function askNewPassword(){
+   $('loginShell').classList.add('hidden'); $('portal').classList.add('hidden'); $('pwShell').classList.remove('hidden');
+   $('pwWho').textContent=(USER.display_name||USER.username)+': su contraseña es temporal. Elija una nueva para continuar.';
+   $('pwMsg').classList.add('hidden'); setTimeout(()=>$('pwCur').focus(),30);
+ }
+ $('pwForm').addEventListener('submit',async ev=>{
+   ev.preventDefault(); const cur=$('pwCur').value, nx=$('pwNew').value;
+   if(nx!==$('pwNew2').value){ pwMessage('La confirmación no coincide.',true); return; }
+   if(nx.length<10||!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(nx)||!/\d/.test(nx)){ pwMessage('Use al menos 10 caracteres, con letras y números.',true); return; }
+   const btn=$('pwBtn'); btn.disabled=true; btn.textContent='Guardando…';
+   try{
+     await api('changeMyPassword',{current:cur,next:nx});
+     USER.must_change=false; saveSession(); $('pwForm').reset(); $('pwShell').classList.add('hidden'); enterPortal();
+   }catch(e){ pwMessage(e.message,true); }
+   finally{ btn.disabled=false; btn.textContent='Guardar y entrar'; }
+ });
+ $('pwCancel').addEventListener('click',()=>{ $('pwForm').reset(); logout(); });
+ function openAdmin(){ $('moduleView').classList.remove('show'); CURRENT_MODULE=''; FRAME_READY=false; $('moduleFrame').src='about:blank'; window.KTAdmin.open(); }
+ $('quickAdmin').addEventListener('click',openAdmin);
  function tick(){ $('clock').innerHTML=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date())+'<small>'+new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short'}).format(new Date())+'</small>'; }
  setInterval(tick,30000);
  $('loginForm').addEventListener('submit',async ev=>{
@@ -167,17 +209,18 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
    try{
      const d=await api('login',{username:$('username').value.trim(),password:$('password').value});
      TOKEN=d.token;USER=d.user; $('password').value='';
-     try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify({t:TOKEN,u:USER})); }catch(e){}
-     enterPortal();
+     saveSession();
+     if(USER.must_change) askNewPassword(); else enterPortal();
    }catch(e){showMessage(e.message,true);}
    finally{btn.disabled=false;btn.textContent='Entrar';}
  });
  function resetUI(){ TOKEN='';USER=null;FRAME_READY=false;CURRENT_MODULE=''; try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+   if(window.KTAdmin) window.KTAdmin.close(); $('pwShell').classList.add('hidden');
    $('moduleFrame').src='about:blank';$('moduleView').classList.remove('show');$('homeView').style.display='flex';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden'); }
  function expired(msg){ if(!TOKEN) return; resetUI(); showMessage((msg||'Sesión vencida')+'. Inicie sesión de nuevo; los cambios pendientes se reintentarán al volver.',true); }
  async function logout(){ try{ await api('logout'); }catch(e){} resetUI(); }
  $('logout').addEventListener('click',logout);
- $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';CURRENT_MODULE='';FRAME_READY=false;$('moduleFrame').src='about:blank';document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
+ $('backHome').addEventListener('click',()=>{ if(window.KTAdmin) window.KTAdmin.close(); $('moduleView').classList.remove('show');$('homeView').style.display='flex';CURRENT_MODULE='';FRAME_READY=false;$('moduleFrame').src='about:blank';document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
  const MODULES={
    new:{file:'solicitudes.html',tab:'new'}, rfq:{file:'rfq.html',tab:'rfq'}, inbox:{file:'bandeja.html',tab:'inbox'},
    mine:{file:'ringi.html',tab:'mine'}, budget:{file:'presupuestos.html',tab:'budget'},
@@ -190,6 +233,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
  function openModule(key,title){
    const mod=MODULES[key]||MODULES.rfq; PENDING_TAB=mod.tab; PENDING_SEC=mod.sec||null;
    $('moduleTitle').textContent=title||'Sistema de gestión de compras';
+   if(window.KTAdmin) window.KTAdmin.close();
    $('homeView').style.display='none';$('moduleView').classList.add('show');
    document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===key));
    const target='windows/'+mod.file;
@@ -199,6 +243,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.go,b.textContent.trim())));
  document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
    if(b.dataset.nav==='home'){$('backHome').click();return;}
+   if(b.dataset.nav==='admin'){openAdmin();return;}
    openModule(b.dataset.nav,b.textContent.trim());
  }));
  function sendToFrame(m){const f=$('moduleFrame');if(f.contentWindow)f.contentWindow.postMessage(Object.assign({app:'compras-host'},m),'*');}
@@ -225,7 +270,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
    if(FRAME_READY)sendToFrame({tipo:'cmp-lang',lang:CURRENT_LANG});
  }));
  $('clock').title='Hora local';
- try{ const sv=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(sv&&sv.t&&sv.u){ TOKEN=sv.t; USER=sv.u; enterPortal(); } }catch(e){}
+ try{ const sv=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(sv&&sv.t&&sv.u){ TOKEN=sv.t; USER=sv.u; if(USER.must_change) askNewPassword(); else enterPortal(); } }catch(e){}
  /* Service worker: se actualiza en cada visita; si una versión nueva toma el control, se recarga una sola vez. */
  if('serviceWorker' in navigator){
    const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;

@@ -458,6 +458,11 @@
     var p=profile(), main=$('#main');
     var box=function(t,s){ main.innerHTML='<div class="page-h"><div><h2>'+t+'</h2></div></div><div class="card card-b"><div class="empty"><p>'+s+'</p></div></div>'; };
     if(!hasAcc(p)){ box(t('b.h'),X('No tienes acceso al presupuesto. Solo lo ven quienes participan en RFQ, Benchmark o Ringi.','You do not have access to the budget. Only people who take part in RFQ, Benchmark or Ringi can see it.','予算を閲覧できません。RFQ・ベンチマーク・稟議の関係者のみ閲覧できます。')); return; }
+    var all=false; try{ all=!!(p.admin||window.cmpPadm(p)); }catch(e){}
+    if(all){   /* administración: consulta el presupuesto de cualquier área con el selector */
+      if(!BY_DEPT[S.bDept]){ var d0=myDept(p); S.bDept=d0||Object.keys(BY_DEPT)[0]; }
+      return _rb.apply(this,arguments);
+    }
     var d=myDept(p);
     if(!d){ box(t('b.h'),X('Tu departamento no tiene presupuesto cargado.','Your department has no budget loaded.','所属部門の予算が登録されていません。')); return; }
     S.bDept=d;

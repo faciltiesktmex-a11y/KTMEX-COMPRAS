@@ -1,5 +1,5 @@
 /* =====================================================================
-   KTMEX Compras V3.0 · Capa de datos compartidos
+   KTMEX Compras V3.1 · Capa de datos compartidos
    - Arranca el motor solo dentro del portal, con el usuario que inició sesión.
    - Solicitudes, RFQ, Bench Mark, Ringi, facturas, presupuesto, proveedores y
      altas se guardan en Google Sheets (Apps Script); los anexos, firmas y fotos
@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v3.0.2';
+  var ENGINE_VER = 'v3.1.0';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -177,7 +177,7 @@
     var roles = (u.roles || []).slice();
     if (roles.indexOf('req') >= 0 && roles.indexOf('rgPic') < 0) roles.push('rgPic');
     var grp = roles.indexOf('padm') >= 0 ? 'padm' : roles.indexOf('buy') >= 0 ? 'buy' : roles.indexOf('pur') >= 0 ? 'pur' : roles.indexOf('req') >= 0 ? 'req' : 'flw';
-    var pos = u.pos || (grp === 'req' ? 'Solicitante' : grp === 'flw' ? 'Aprobador' : 'Compras');
+    var pos = u.pos || (u.admin ? 'Administrador del sistema' : grp === 'req' ? 'Solicitante' : grp === 'flw' ? 'Aprobador' : 'Compras');
     return { id: 'u-' + u.username, user: u.username, name: u.name, role: [pos, pos, pos], dept: u.dept || '', roles: roles, grp: grp, admin: !!u.admin };
   }
   function buildIdentity(b) {
@@ -186,8 +186,11 @@
     CMP.me = b.me;
     CMP.meId = 'u-' + b.me.username;
     CMP.profiles = CMP.directory.map(profileOf);
+    /* Clave corta del comprador (la que usan reportes, turnos y tableros desde V2.3): maria.rosales → maria, atsushi.inagaki → inagaki */
+    var V23 = ['maria', 'osvaldo', 'karina', 'oscar', 'grecia', 'daniel', 'jose', 'inagaki', 'lilian', 'pedro'];
+    var buyerKey = function (un) { var parts = String(un || '').split('.'); for (var i = 0; i < parts.length; i++) if (V23.indexOf(parts[i]) >= 0) return parts[i]; return String(un || ''); };
     CMP.buyers = CMP.directory.filter(function (u) { return (u.roles || []).indexOf('buy') >= 0; }).map(function (u) {
-      var p = profileOf(u); return { k: u.username, rt: String(u.name).split(' ')[0], sv: u.name, id: p.id, name: u.name, w: 1, role: p.role, roles: p.roles.slice() };
+      var p = profileOf(u); return { k: buyerKey(u.username), rt: String(u.name).split(' ')[0], sv: u.name, id: p.id, name: u.name, w: 1, role: p.role, roles: p.roles.slice() };
     });
     var flows = b.flows || [];
     function rowFor(user, dept) {

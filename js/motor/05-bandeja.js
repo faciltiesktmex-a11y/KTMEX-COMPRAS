@@ -12,7 +12,7 @@
   const isRej=r=>!!(r.release&&r.release.status==='rejected')||!!r.rejected;
   const isAppr=me=>{ try{ const r=me.roles||[]; return !r.includes('req')&&['bmSp','bmMgr','bmSr'].some(x=>r.includes(x)); }catch(e){ return false; } };
   const rowsOf=(col,me)=>[['recv','inbox',['Received','Recibido','受信']]].concat(col.rows);
-  const isBuyer=me=>{ try{ const r=me.roles||[]; return !r.includes('req')&&['pur','bmStaff','bmSp','bmMgr','bmSr','rgPurchase'].some(x=>r.includes(x)); }catch(e){ return false; } };
+  const isBuyer=me=>{ try{ if(me&&me.admin) return true; const r=me.roles||[]; return !r.includes('req')&&['pur','bmStaff','bmSp','bmMgr','bmSr','rgPurchase'].some(x=>r.includes(x)); }catch(e){ return false; } };
   const sets0=me=>{
     if(isBuyer(me)){ const all=S.reqs.slice(), R=all.filter(r=>r.rfq), ph=r=>phaseOf(r);
       return {

@@ -572,6 +572,8 @@ function validateForm(mark=true){
   return miss;
 }
 function submitForm(){
+  if(!profile().roles.includes('req')){ toast(AT('El administrador consulta el sistema. Para crear solicitudes asigne el privilegio «Solicitante» en Administración.','The administrator only views the system. To create requests, grant the «Requester» privilege in Administration.','管理者は閲覧のみです。申請を作成するには管理画面で「申請者」権限を付与してください。'), true); return; }   /* V3.1 */
+  $$('#f-desc,#f-purpose').forEach(ta=>trAll(ta.value));   /* lo escrito se traduce aunque no se haya salido del campo */
   const miss = validateForm();
   if(miss.length){ toast(t('a.missing',{f:miss.join(', ')}), true); const first=$('.in.bad'); first && first.focus(); return; }
   const f = S.form, c = calc(f), p = profile();
@@ -1020,7 +1022,7 @@ function render(){
   const f = H.fixTab ? H.fixTab(S.tab) : S.tab;                                   /* pestañas retiradas → bandeja */
   if(f!==S.tab){ S.tab=f; try{ save(); }catch(e){} try{ renderHeader(); }catch(e){} }
   let goRfq = null;                                                               /* RFQ sin firma pendiente → bandeja */
-  try{ if(S.tab==='rfq' && H.rfqPending){ const r=activeReq(); if(!H.rfqPending(r)){ S.tab='inbox'; goRfq=r; } } }catch(e){}
+  try{ if(S.tab==='rfq' && H.rfqPending && !profile().admin){ const r=activeReq(); if(!H.rfqPending(r)){ S.tab='inbox'; goRfq=r; } } }catch(e){}
   if(S.tab==='fact' && H.renderFact){ try{ H.renderFact(); }catch(e){ console.error(e); } }   /* facturas */
   else (H.scoped || (fn => fn()))(() => {                                         /* alcance por áreas del comprador */
     if(S.tab==='gest' && H.renderGest) H.renderGest();
@@ -1462,9 +1464,10 @@ let SIM = false;
 function hostInit(m){   /* V3.0: inicio con el usuario del portal (idioma y ventana pedida) */
   SIM = false; m = m || {};
   if(['en','es','ja'].includes(m.lang)) S.lang = m.lang;
-  if(S.tab==='new' && !profile().roles.includes('req')) S.tab = 'inbox';
-  if(m.tab && TABS.includes(m.tab)) S.tab = (m.tab==='new' && isBuyer() && !profile().roles.includes('req')) ? 'inbox' : m.tab;
-  if(m.tab==='bdash'){ S.tab='bdash'; BD.pend=m.sec||null; BD.only=m.sec?(m.sec==='rfq'?['rfq','docs']:[m.sec]):null; if(m.sec==='team') BD.scope='team'; }
+  const adm = !!profile().admin;   /* V3.1: el administrador abre todas las ventanas en modo consulta */
+  if(S.tab==='new' && !adm && !profile().roles.includes('req')) S.tab = 'inbox';
+  if(m.tab && TABS.includes(m.tab)) S.tab = (m.tab==='new' && !adm && isBuyer() && !profile().roles.includes('req')) ? 'inbox' : m.tab;
+  if(m.tab==='bdash'){ S.tab='bdash'; BD.pend=m.sec||null; BD.only=m.sec?(m.sec==='rfq'?['rfq','docs']:[m.sec]):null; if(m.sec==='team' || (adm && !BUYERS.some(b=>b.id===profile().id))) BD.scope='team'; }
   save(); renderHeader(); render();
 }
 
@@ -2161,7 +2164,7 @@ Object.assign(I, {
 });
 function bdNameIx(name){ const f=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/[^A-Z]+/).filter(Boolean); const nm=f(name);
   return BUYERS.findIndex(b=>{ const bn=f(b.name); return bn.filter(w=>nm.includes(w)).length>=Math.min(3,bn.length); }); }
-function isBuyer(){ const p=profile(); return !!(p && (p.roles||[]).some(x=>x==='buy'||x==='pur'||x==='padm')); }   /* V3.0: por rol */
+function isBuyer(){ const p=profile(); return !!(p && (p.admin || (p.roles||[]).some(x=>x==='buy'||x==='pur'||x==='padm'))); }   /* V3.1: por rol; el administrador consulta todo */
 
 const BD = {ix:null, timer:null};
 function bdHash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
@@ -2221,8 +2224,8 @@ function renderBd0(){
   let me=profile(), bi=BUYERS.findIndex(b=>b.id===me.id);
   if(bi<0){ bi=bdNameIx(me.name); if(bi>=0) me=PROFILES.find(p=>p.id===BUYERS[bi].id)||me; }
   const isIna=cmpPadm(me); if(bi<0 && isIna) bi=BUYERS.findIndex(b=>b.k==='karina');
-  if(bi<0){ m.innerHTML=`<div class="wrap"><div class="card card-b"><p class="muted" style="margin:0">${esc(me.name)}: ${t('d.none')}</p></div></div>`; return; }
-  const B=BUYERS[bi], canTeam = isIna || B.k==='karina', team = canTeam && (isIna || BD.scope==='team' || (BD.scope==null && B.k==='karina')); const scopeTeam = team;
+  if(bi<0 && !isIna){ m.innerHTML=`<div class="wrap"><div class="card card-b"><p class="muted" style="margin:0">${esc(me.name)}: ${t('d.none')}</p></div></div>`; return; }
+  const B=bi>=0?BUYERS[bi]:{k:'team',rt:'',sv:'',id:me.id,name:me.name,role:me.role,roles:me.roles||[]},   /* administración sin rol de comprador: vista de todo el equipo */ canTeam = isIna || B.k==='karina', team = canTeam && (isIna || BD.scope==='team' || (BD.scope==null && B.k==='karina')); const scopeTeam = team;
   const BDATA=window.BUYER_DATA||{rfq:[],sav:[]};
   /* RFQ */
   const rfqAll = BDATA.rfq.map(r=>({label:r.b,c:r.c,cd:r.cd,og:r.og,d:r.d,t:r.t}));
@@ -3562,8 +3565,7 @@ document.addEventListener('change',e=>{ const ta=e.target; if(ta.matches&&ta.mat
 function trBoxFor_(ta){ if(ta.id==='f-desc'||ta.id==='f-purpose') trBoxFor(ta); }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-trretry]')){ $$('#f-desc,#f-purpose').forEach(ta=>{ trFail.delete(ta.value.trim()); trAll(ta.value); }); } });
 /* envío: asegura que lo escrito se traduzca aunque no se haya salido del campo */
-const _sf0 = submitForm;
-submitForm = function(){ $$('#f-desc,#f-purpose').forEach(ta=>trAll(ta.value)); _sf0(); };
+/* V3.1: la traducción al enviar quedó dentro de submitForm() */
 const _rel0 = typeof doRelease==='function' ? doRelease : null;
 
 /* ---- Guía de simulación (qué sigue y a quién) ---- */
