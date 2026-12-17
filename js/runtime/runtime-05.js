@@ -1,0 +1,7 @@
+(function(){var _r=renderRfqDemo;renderRfqDemo=function(){var x=_r.apply(this,arguments);try{var r=activeReq();if(r&&r.rfq&&r.rfq.stage!=='done'&&!myRoles(r).length){var st=STAGES[SIDX[r.rfq.stage]],nm=[];st.roles.forEach(function(ro){ownersOf(r,ro).forEach(function(o){if(o&&nm.indexOf(o.name)<0)nm.push(o.name)})});
+document.querySelectorAll('#main .sig,#main [data-act="signSend"],#main [data-act="autofill"],#main [data-act="changes"]').forEach(function(e){e.remove()});
+document.querySelectorAll('#main .kx-r .in[data-k],#main .kx-r input[type=file]').forEach(function(e){e.disabled=true});
+document.querySelectorAll('#main [data-act="addTech"],#main [data-kxa="del"],#main .kx-up').forEach(function(e){e.remove()});
+var sec=document.querySelector('#main .kx-r .kx-s:last-of-type')||document.querySelector('#main .kx-r');var d=document.createElement('div');d.className='note-banner';d.style.margin='10px 0';
+d.innerHTML='<p>'+['Waiting for the signature of ','Pendiente de la firma de ','署名待ち：'][LIDX[S.lang]]+'<b>'+nm.join(' / ').replace(/</g,'&lt;')+'</b>. '+['You do not sign at this stage.','En esta etapa tú no firmas.','この段階では署名不要です。'][LIDX[S.lang]]+'</p>';
+var host=document.querySelector('#main .kx-r');if(host)host.insertBefore(d,host.firstChild)}}catch(e){}return x}})();

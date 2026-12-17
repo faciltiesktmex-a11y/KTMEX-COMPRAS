@@ -101,12 +101,12 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
           <button class="quick" data-go="new"><span class="qico">🛒</span>+1K Solicitud de cotizaciones</button>
           <button class="quick" data-go="inbox"><span class="qico">▣</span>Bandeja de entrada</button>
           <button class="quick" data-go="rfq"><span class="qico">◇</span>Cotizaciones</button>
-          <button class="quick" data-go="rfq"><span class="qico">▤</span>+1K RFQ</button>
-          <button class="quick" data-go="budget"><span class="qico">▣</span>Órdenes de compra</button>
-          <button class="quick" data-go="mine"><span class="qico">$</span>Ahorros</button>
-          <button class="quick" data-go="bdash"><span class="qico">♙</span>Registro de proveedores</button>
-          <button class="quick" data-go="bdash"><span class="qico">★</span>Evaluación de proveedores</button>
-          <button class="quick" data-go="bdash"><span class="qico">▧</span>Reporte de compras y ventas</button>
+          <button class="quick" data-go="benchmark"><span class="qico">▤</span>+1K RFQ / Bench Mark</button>
+          <button class="quick" data-go="po"><span class="qico">▣</span>Órdenes de compra</button>
+          <button class="quick" data-go="sav"><span class="qico">$</span>Ahorros</button>
+          <button class="quick" data-go="sup"><span class="qico">♙</span>Registro de proveedores</button>
+          <button class="quick" data-go="sup"><span class="qico">★</span>Evaluación de proveedores</button>
+          <button class="quick" data-go="rep"><span class="qico">▧</span>Reporte de compras y ventas</button>
         </div>
       </div>
       <div class="hero-right">
@@ -141,7 +141,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
 (() => {
  const API = (window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL) || 'https://script.google.com/macros/s/AKfycbzJsjenGh9c0Ag9knY9Oqndllxt-V7g4nzUnzE8jskIny2gk41TCDSrw4NrUrNCzpOfeQ/exec';
  const $ = id => document.getElementById(id);
- let TOKEN='', USER=null, FRAME_READY=false, PENDING_TAB='new', CURRENT_LANG='es';
+ let TOKEN='', USER=null, FRAME_READY=false, PENDING_TAB='new', PENDING_SEC=null, CURRENT_LANG='es', CURRENT_MODULE='';
  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function api(action, payload={}) {
    const res = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...payload})});
@@ -162,15 +162,25 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
    }catch(e){showMessage(e.message,true);}
    finally{btn.disabled=false;btn.textContent='Entrar';}
  });
- async function logout(){try{await api('logout');}catch(e){}TOKEN='';USER=null;FRAME_READY=false;$('moduleFrame').src='';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden');}
+ async function logout(){try{await api('logout');}catch(e){}TOKEN='';USER=null;FRAME_READY=false;CURRENT_MODULE='';$('moduleFrame').src='';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden');}
  $('logout').addEventListener('click',logout);
- $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
- function openModule(tab,title){
-   PENDING_TAB=tab; $('moduleTitle').textContent=title||'Sistema de gestión de compras';
+ $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';CURRENT_MODULE='';FRAME_READY=false;document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
+ const MODULES={
+   new:{file:'solicitudes.html',tab:'new'}, rfq:{file:'rfq.html',tab:'rfq'}, inbox:{file:'bandeja.html',tab:'inbox'},
+   mine:{file:'ringi.html',tab:'mine'}, budget:{file:'presupuestos.html',tab:'budget'},
+   benchmark:{file:'benchmark.html',tab:'bdash',sec:'rfq'}, sup:{file:'proveedores.html',tab:'bdash',sec:'sup'},
+   po:{file:'ordenes.html',tab:'bdash',sec:'po'}, sav:{file:'ahorros.html',tab:'bdash',sec:'sav'},
+   docs:{file:'recepcion.html',tab:'bdash',sec:'docs'}, team:{file:'administracion.html',tab:'bdash',sec:'team'},
+   rep:{file:'reportes.html',tab:'bdash',sec:'rep'}
+ };
+ function openModule(key,title){
+   const mod=MODULES[key]||MODULES.rfq; PENDING_TAB=mod.tab; PENDING_SEC=mod.sec||null;
+   $('moduleTitle').textContent=title||'Sistema de gestión de compras';
    $('homeView').style.display='none';$('moduleView').classList.add('show');
-   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===(tab==='new'?'rfq':tab)));
-   if(!$('moduleFrame').src) $('moduleFrame').src='compras-original.html';
-   else if(FRAME_READY) sendToFrame({tipo:'cmp-goto',tab:PENDING_TAB});
+   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===(key==='new'?'rfq':key==='inbox'?'inbox':key)));
+   const target='windows/'+mod.file;
+   if(CURRENT_MODULE!==key || !$('moduleFrame').getAttribute('src')){CURRENT_MODULE=key;FRAME_READY=false;$('moduleFrame').src=target;}
+   else if(FRAME_READY) sendToFrame({tipo:'cmp-goto',tab:PENDING_TAB,sec:PENDING_SEC});
  }
  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.go,b.textContent.trim())));
  document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
@@ -183,7 +193,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
    if(m.tipo==='cmp-ready'){
      FRAME_READY=true;
      const rol=(USER.role_id==='BUYER'||USER.role_id==='APPROVER')?'compras':'ingeniero';
-     sendToFrame({tipo:'cmp-init',user:{nombre:USER.display_name||USER.username,username:USER.username,rol},sim:false,lang:CURRENT_LANG,tab:PENDING_TAB});
+     sendToFrame({tipo:'cmp-init',user:{nombre:USER.display_name||USER.username,username:USER.username,rol},sim:false,lang:CURRENT_LANG,tab:PENDING_TAB,sec:PENDING_SEC});
      await syncRFQs();
    } else if(m.tipo==='cmp-sync'){await syncRFQs();}
    else if(m.tipo==='cmp-create'){

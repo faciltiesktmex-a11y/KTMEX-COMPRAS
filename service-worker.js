@@ -1,5 +1,4 @@
-const CACHE='ktmex-compras-original-v3';
-const FILES=['./','./index.html','./config.js','./compras-original.html','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/icon-maskable-512.png'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request)));});
+const CACHE='ktmex-compras-v2-3';
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['./','./index.html','./config.js','./manifest.webmanifest','./css/compras-app.css','./assets/icon-192.png','./assets/icon-512.png']);await self.skipWaiting();})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;if(e.request.method!=='GET')return;const isCode=/\.(html|js|css|webmanifest)$/.test(u.pathname);e.respondWith((async()=>{if(isCode){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok){const c=await caches.open(CACHE);c.put(e.request,r.clone());}return r;}catch(err){return (await caches.match(e.request))||Response.error();}}const hit=await caches.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok)(await caches.open(CACHE)).put(e.request,r.clone());return r;}catch(err){return hit||Response.error();}})());});

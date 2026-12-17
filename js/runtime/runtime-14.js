@@ -1,0 +1,34 @@
+
+/* Anexos revisados: el aprobador no firma ni envía hasta abrir todos los anexos; al abrirlos aparece una palomita verde */
+(function(){
+  const A=(en,es,ja)=>[en,es,ja][LIDX[S.lang]]||es;
+  const AUTH=['requester','purchasing','bm_staff','ringi_pic','ringi_purchase'];
+  const me=()=>{ try{ return profile().id||profile().name; }catch(e){ return ''; } };
+  const isAppr=r=>{ try{ if(r&&r.__alta) return !!window.__kxAltaMine&&window.__kxAltaMine(r.rfq); const q=r&&r.rfq; return !!q&&q.stage!=='done'&&AUTH.indexOf(q.stage)<0&&myRoles(r).length>0; }catch(e){ return false; } };
+  const needed=r=>{ if(r&&r.__alta) return (window.__kxAltaDocs?window.__kxAltaDocs(r):[]).map(d=>({id:d.key,name:d.title})); const q=r.rfq, RG=String(q.stage).indexOf('ringi_')===0, B=RG||String(q.stage).indexOf('bm_')===0, l=(RG?[{id:'ringi',name:'Ringi'}]:[]).concat([{id:'sheet',name:B?'Benchmark':A('RFQ format','Formato RFQ','RFQ様式')}]); if(B) l.push({id:'rfq',name:A('Linked RFQ','RFQ ligado','関連RFQ')}); (q.atts||[]).forEach(a=>l.push({id:a.id,name:a.name})); if(SIDX[q.stage]>=SIDX['bm_specialist']) (q.bmAtts||[]).forEach(a=>l.push({id:a.id,name:a.name})); return l; };
+  const seenOf=(q,mk)=>{ const u=me(); q.seen=q.seen||{}; if(mk&&!q.seen[u]) q.seen[u]={}; return q.seen[u]||{}; };
+  function mark(r,id){ try{ if(!isAppr(r)) return; if(!needed(r).some(x=>x.id===id)) return; const s=seenOf(r.rfq,true); if(s[id]) return; s[id]=Date.now(); if(r.__alta) alSave(); else save(); paint(); }catch(e){} }
+  const HEY=()=>{ const w=({es:'Sin revisar',en:'Not reviewed',ja:'未確認'})[S.lang]||'Sin revisar'; return '<span class="kxv-hey" title="'+w+'"><svg viewBox="0 0 28 26" width="24" height="22" aria-hidden="true"><path d="M14 2.2 26 23.2H2z" fill="#facc15" stroke="#a16207" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 9v7" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="19.4" r="1.5" fill="#000"/></svg></span>'; };
+  const OK='<span class="kxv-ok" title="OK"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"/><path d="M6.6 12.4l3.7 3.7 7.1-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  function paint(){ try{ const r=activeReq(); if(!r||!r.rfq||!isAppr(r)){ document.querySelectorAll('.kxv-ok,.kxv-hey').forEach(x=>x.remove()); document.querySelectorAll('.kxv-p,.kxv-d').forEach(x=>x.classList.remove('kxv-p','kxv-d')); return; } const s=seenOf(r.rfq,false), ids=needed(r).map(x=>x.id);
+    document.querySelectorAll('[data-kxlt]').forEach(b=>{ const k=b.dataset.kxlt; if(ids.indexOf(k)<0) return; const has=b.querySelector('.kxv-ok'); b.classList.toggle('kxv-d',!!s[k]); b.classList.toggle('kxv-p',!s[k]); const hy=b.querySelector('.kxv-hey'); if(s[k]){ if(hy) hy.remove(); } else if(!hy) b.insertAdjacentHTML('afterbegin',HEY()); if(s[k]&&!has) b.insertAdjacentHTML('afterbegin',OK); });
+    document.querySelectorAll('.kx-att').forEach(c=>{ const d=c.querySelector('[data-kxdoc]'); if(!d) return; const k=d.dataset.kxdoc, h=c.querySelector('.kx-ah'); if(!h||ids.indexOf(k)<0) return; const has=h.querySelector('.kxv-ok'); if(s[k]&&!has) h.insertAdjacentHTML('afterbegin',OK); });
+  }catch(e){} }
+  window.__kxAltaMissing=r=>{ try{ const s=seenOf(r.rfq,false); return needed(r).filter(x=>!s[x.id]); }catch(e){ return []; } };
+  /* pestañas (visor de revisión): al abrir la pestaña de un anexo se marca */
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kxlt]'); if(b){ const r=activeReq(); if(r) mark(r,b.dataset.kxlt); setTimeout(paint,60); return; }
+    const c=e.target.closest&&e.target.closest('.kx-att'); if(c){ const d=c.querySelector('[data-kxdoc]'), r=activeReq(); if(d&&r) mark(r,d.dataset.kxdoc); } });
+  /* tarjetas de anexos dentro de la solicitud: se consideran abiertas al verse ~1.2 s en pantalla */
+  const T={}; let io=null;
+  function watch(){ try{ const r=activeReq(); if(!r||!isAppr(r)) return; if(!io&&window.IntersectionObserver) io=new IntersectionObserver(es=>es.forEach(en=>{ const c=en.target, d=c.querySelector('[data-kxdoc]'); if(!d) return; const k=d.dataset.kxdoc;
+      if(en.isIntersecting&&en.intersectionRatio>=.35){ if(!T[k]) T[k]=setTimeout(()=>{ const rr=activeReq(); rr&&mark(rr,k); },1200); } else if(T[k]){ clearTimeout(T[k]); delete T[k]; } }),{threshold:[.35,.6]});
+    if(io) document.querySelectorAll('.kx-att:not([data-kxw])').forEach(c=>{ c.setAttribute('data-kxw','1'); io.observe(c); }); }catch(e){} }
+  let lastTab='', lastN=0;
+  function autoCur(){ try{ const r=activeReq(); if(!r||!isAppr(r)||!document.querySelector('.kx.rev,.kx-alta.rev')) return; const b=document.querySelector('.kx-lt button.on'), k=b?b.dataset.kxlt:'sheet'; if(k===lastTab&&++lastN>=1) mark(r,k); else if(k!==lastTab){ lastTab=k; lastN=0; } }catch(e){} }
+  setInterval(()=>{ watch(); autoCur(); paint(); },900);
+  /* el visor activo (pestaña abierta por defecto) cuenta como abierto si es un anexo */
+  const vs=validateStage; validateStage=function(r,st){ const bad=vs.apply(this,arguments);
+    try{ if(isAppr(r)&&AUTH.indexOf(st.k)<0){ const s=seenOf(r.rfq,false), miss=needed(r).filter(x=>!s[x.id]); if(miss.length){ bad.push(A('Open and review the attachments: ','Abrir y revisar los anexos: ','添付書類を開いて確認：')+miss.map(x=>x.name).join(', ')); } } }catch(e){} return bad; };
+  const st=document.createElement('style'); st.textContent='.kxv-ok{display:inline-flex;align-items:center;margin:0 6px 0 2px;vertical-align:middle;flex:none;line-height:0}.kxv-ok svg{display:block}.kx-lt button.kxv-p{background:#FEF3C7;border-color:#F5B800;color:#6b4a00}.kx-lt button.kxv-d{background:#DCFCE7;border-color:#16a34a;color:#14532d}.kx-lt button.kxv-p.on,.kx-lt button.kxv-d.on{box-shadow:0 0 0 2px var(--kx-ui,#2f6fed)}.kx-lt button.on:not(.kxv-p):not(.kxv-d){background:var(--kx-ui,#2f6fed);color:#fff}@media(min-width:901px){.kx.rev{grid-template-columns:minmax(0,1.3fr) minmax(420px,.7fr)}.kx.rev .kx-l{display:grid;grid-template-columns:172px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}.kx.rev .kx-lt{flex-direction:column;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;padding:0 2px 0 0;gap:8px;height:100%;min-height:0}.kx.rev .kx-lt button{display:flex;align-items:center;white-space:normal;word-break:break-word;line-height:1.25;border-radius:12px;padding:10px 11px;border-width:1.5px}.kx.rev .kx-l>[data-kxdoc]{height:100%;min-height:0}.kx.rev .kx-r>section:has(.kx-atts){display:none}body:has(.kx.rev){overflow:hidden}body:has(.kx.rev) .wrap>.foot{display:none}body:has(.kx.rev) .wrap{padding-bottom:8px}}'; document.head.appendChild(st);
+})();
+(function(){ const s=document.createElement('style'); s.textContent='.kxv-hey{display:inline-flex;align-items:center;margin:0 6px 0 2px;vertical-align:middle;flex:none;line-height:0}.kxv-hey svg{display:block}'; document.head.appendChild(s); })();

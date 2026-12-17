@@ -2,6 +2,7 @@
   "name": "Compras KTMEX",
   "short_name": "Compras KTMEX",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f3f7fc",
   "theme_color": "#173e67",

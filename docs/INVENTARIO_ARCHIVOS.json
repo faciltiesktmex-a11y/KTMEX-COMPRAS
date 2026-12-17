@@ -1,0 +1,238 @@
+[
+  {
+    "path": "LEEME_INSTALACION.txt",
+    "bytes": 1835
+  },
+  {
+    "path": "README.txt",
+    "bytes": 47
+  },
+  {
+    "path": "apps-script/Code.gs",
+    "bytes": 49311
+  },
+  {
+    "path": "assets/icon-192.png",
+    "bytes": 40296
+  },
+  {
+    "path": "assets/icon-512.png",
+    "bytes": 46940
+  },
+  {
+    "path": "assets/icon-maskable-512.png",
+    "bytes": 47199
+  },
+  {
+    "path": "compras-app.html",
+    "bytes": 191265
+  },
+  {
+    "path": "config.js",
+    "bytes": 153
+  },
+  {
+    "path": "css/compras-app.css",
+    "bytes": 117344
+  },
+  {
+    "path": "index.html",
+    "bytes": 21543
+  },
+  {
+    "path": "js/runtime/runtime-01.js",
+    "bytes": 161874
+  },
+  {
+    "path": "js/runtime/runtime-02.js",
+    "bytes": 5198174
+  },
+  {
+    "path": "js/runtime/runtime-03.js",
+    "bytes": 1084296
+  },
+  {
+    "path": "js/runtime/runtime-04.js",
+    "bytes": 1327
+  },
+  {
+    "path": "js/runtime/runtime-05.js",
+    "bytes": 1323
+  },
+  {
+    "path": "js/runtime/runtime-06.js",
+    "bytes": 8668
+  },
+  {
+    "path": "js/runtime/runtime-07.js",
+    "bytes": 44787
+  },
+  {
+    "path": "js/runtime/runtime-08.js",
+    "bytes": 41430
+  },
+  {
+    "path": "js/runtime/runtime-09.js",
+    "bytes": 6369
+  },
+  {
+    "path": "js/runtime/runtime-10.js",
+    "bytes": 8346
+  },
+  {
+    "path": "js/runtime/runtime-11.js",
+    "bytes": 7303
+  },
+  {
+    "path": "js/runtime/runtime-12.js",
+    "bytes": 487
+  },
+  {
+    "path": "js/runtime/runtime-13.js",
+    "bytes": 561
+  },
+  {
+    "path": "js/runtime/runtime-14.js",
+    "bytes": 6989
+  },
+  {
+    "path": "js/runtime/runtime-15.js",
+    "bytes": 606
+  },
+  {
+    "path": "js/runtime/runtime-16.js",
+    "bytes": 586
+  },
+  {
+    "path": "js/runtime/runtime-17.js",
+    "bytes": 528
+  },
+  {
+    "path": "js/runtime/runtime-18.js",
+    "bytes": 252
+  },
+  {
+    "path": "js/runtime/runtime-19.js",
+    "bytes": 79790
+  },
+  {
+    "path": "js/runtime/runtime-20.js",
+    "bytes": 601
+  },
+  {
+    "path": "js/runtime/runtime-21.js",
+    "bytes": 346
+  },
+  {
+    "path": "js/runtime/runtime-22.js",
+    "bytes": 605
+  },
+  {
+    "path": "js/runtime/runtime-23.js",
+    "bytes": 66117
+  },
+  {
+    "path": "js/runtime/runtime-24.js",
+    "bytes": 1112
+  },
+  {
+    "path": "js/runtime/runtime-25.js",
+    "bytes": 7809
+  },
+  {
+    "path": "js/runtime/runtime-26.js",
+    "bytes": 1250
+  },
+  {
+    "path": "js/runtime/runtime-27.js",
+    "bytes": 538
+  },
+  {
+    "path": "js/runtime/runtime-28.js",
+    "bytes": 612
+  },
+  {
+    "path": "js/runtime/runtime-29.js",
+    "bytes": 4597
+  },
+  {
+    "path": "js/runtime/runtime-30.js",
+    "bytes": 8285
+  },
+  {
+    "path": "js/runtime/runtime-31.js",
+    "bytes": 240423
+  },
+  {
+    "path": "js/runtime/runtime-32.js",
+    "bytes": 276
+  },
+  {
+    "path": "legacy/RFQ_ORIGINAL_REFERENCIA.html",
+    "bytes": 2494978
+  },
+  {
+    "path": "legacy/compras-original-fuente.html",
+    "bytes": 7294163
+  },
+  {
+    "path": "legacy/index-visual-original.html",
+    "bytes": 20675
+  },
+  {
+    "path": "manifest.webmanifest",
+    "bytes": 546
+  },
+  {
+    "path": "service-worker.js",
+    "bytes": 1124
+  },
+  {
+    "path": "windows/administration.html",
+    "bytes": 1212
+  },
+  {
+    "path": "windows/ahorros.html",
+    "bytes": 1194
+  },
+  {
+    "path": "windows/bandeja.html",
+    "bytes": 1201
+  },
+  {
+    "path": "windows/benchmark.html",
+    "bytes": 1200
+  },
+  {
+    "path": "windows/ordenes.html",
+    "bytes": 1214
+  },
+  {
+    "path": "windows/presupuestos.html",
+    "bytes": 1190
+  },
+  {
+    "path": "windows/proveedores.html",
+    "bytes": 1202
+  },
+  {
+    "path": "windows/recepcion.html",
+    "bytes": 1228
+  },
+  {
+    "path": "windows/reportes.html",
+    "bytes": 1196
+  },
+  {
+    "path": "windows/rfq.html",
+    "bytes": 1199
+  },
+  {
+    "path": "windows/ringi.html",
+    "bytes": 1202
+  },
+  {
+    "path": "windows/solicitudes.html",
+    "bytes": 1201
+  }
+]
