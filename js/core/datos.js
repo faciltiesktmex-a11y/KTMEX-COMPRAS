@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v3.0.1';
+  var ENGINE_VER = 'v3.0.2';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -64,7 +64,7 @@
     var m = e.data || {};
     if (m.app !== 'compras-host') return;
     if (m.tipo === 'cmp-api-res') { var p = pend[m.rid]; if (p) { delete pend[m.rid]; if (m.ok) p.res(m.data); else p.rej(new Error(m.error || 'Error del servidor')); } }
-    else if (m.tipo === 'cmp-init' && !initMsg) { initMsg = m; boot(); }
+    else if (m.tipo === 'cmp-init' && !initMsg) { if (probeSent) { initMsg = m; healOldPortal(); return; } initMsg = m; boot(); }
   });
 
   if (!HOSTED) {
@@ -72,6 +72,26 @@
     return;
   }
   toPortal({ tipo: 'cmp-boot' });
+
+  /* Si el portal abierto es de una versión anterior (guardado por el navegador), no contesta a
+     'cmp-boot'. Se le pregunta como lo hacía V2.3 y, si responde así, se actualiza solo una vez. */
+  var probeSent = false;
+  setTimeout(function () {
+    if (initMsg) return;
+    probeSent = true; toPortal({ tipo: 'cmp-ready' });
+    setTimeout(function () { if (!initMsg) coverMsg('El portal no respondió', 'Recargue la página con Ctrl+F5. Si continúa, cierre sesión y vuelva a entrar.', true); }, 7000);
+  }, 4000);
+  function healOldPortal() {
+    var KEYH = 'cmp-heal-' + ENGINE_VER, top = window.top, done = false;
+    try { done = top.sessionStorage.getItem(KEYH) === '1'; } catch (e) { }
+    if (done) { coverMsg('El portal abierto es de una versión anterior', 'Vuelva a subir index.html de esta versión al repositorio, espere la publicación y presione Ctrl+F5.', true); return; }
+    try { top.sessionStorage.setItem(KEYH, '1'); } catch (e) { }
+    coverMsg('Actualizando el portal…', 'El navegador tenía guardada una versión anterior. Tendrá que iniciar sesión de nuevo.');
+    var clean = [];
+    try { if (navigator.serviceWorker) clean.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) { }
+    try { if (window.caches) clean.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) { }
+    Promise.all(clean).catch(function () { }).then(function () { top.location.replace(top.location.pathname + '?v=' + ENGINE_VER + '-' + Date.now()); });
+  }
 
   /* ---------------------------------------------------------------- */
   /* Utilidades                                                        */
@@ -192,6 +212,8 @@
     CMP.flowRows.forEach(function (f) { var up = function (v) { return v === 'SKIP' ? 'SKIP' : String(v || '').toUpperCase(); }; ald.mx[String(f.n).toUpperCase()] = [up(f.a[0]), up(f.a[1]), up(f.a[2]), '', up(f.a[4]), up(f.a[5]), '']; });
     window.CMP_BOOT = { meId: CMP.meId, profiles: CMP.profiles, buyers: CMP.buyers, ald: ald };
   }
+  /* Usuario que creó la solicitud (para su cadena de aprobación). */
+  CMP.creatorOf = function (r) { if (!r) return ''; return (CMP.meta['req|' + r.id] || {}).by || (r.requester ? userOfName(r.requester) : '') || CMP.me.username; };
   function userOfName(name) { var k = norm(name); var u = CMP.directory.filter(function (x) { return norm(x.name) === k; })[0]; return u ? u.username : ''; }
 
   /* ---------------------------------------------------------------- */
@@ -538,33 +560,6 @@
     try { if (CMP.avatars) S.avatars = Object.assign({}, S.avatars || {}, CMP.avatars); } catch (e) { }
     try { Object.keys(CMP.photos || {}).forEach(function (k) { PHOTOS[k] = CMP.photos[k]; }); } catch (e) { }
 
-    /* Cadenas de aprobación (CMP_FLUJOS). */
-    window.flowList = function () { return CMP.flowRows; };
-    window.flowOf = function (r) {
-      if (!r) return null;
-      var by = (CMP.meta['req|' + r.id] || {}).by || (r.requester ? userOfName(r.requester) : '') || CMP.me.username;
-      return CMP.flowRows.filter(function (f) { return f.user === by; })[0] || null;
-    };
-    var _flProfile = window.flProfile;
-    window.flProfile = function (name) {
-      var k = norm(name), p = PROFILES.filter(function (x) { return norm(x.name) === k; })[0];
-      if (p) return p;
-      return _flProfile ? _flProfile(name) : null;
-    };
-    window.ownerOfBase = function (r, role) {
-      if (role === 'req' || role === 'rgPic') {
-        var by = (CMP.meta['req|' + (r && r.id)] || {}).by;
-        return PROFILES.filter(function (p) { return (by && p.user === by) || p.name === (r && r.requester); })[0] || profile();
-      }
-      if (role === 'relMgr') {
-        var f = flowOf(r || {}); var v = f ? f.a[2] : '';
-        if (v && v !== 'SKIP') { var n = String(v).split('/')[0]; return flProfile(n); }
-      }
-      return PROFILES.filter(function (p) { return (p.roles || []).indexOf(role) >= 0; })[0];
-    };
-    window.isBuyer = function () { var p = profile(); return !!(p && (p.roles || []).some(function (x) { return x === 'buy' || x === 'pur' || x === 'padm'; })); };
-    window.isAdm = function () { var p = profile(); return !!(p && ((p.roles || []).indexOf('padm') >= 0 || p.admin)); };
-
     /* Seguimiento de RFQ calculado con las solicitudes reales (antes venía de un Excel de ejemplo). */
     function rfqTrack() {
       var by = {}, today = nowISO().slice(0, 10);
@@ -584,31 +579,11 @@
       I['bd.sav.src'] = ['No negotiated-savings data has been captured yet.', 'Todavía no hay datos de ahorro negociado capturados.', '交渉による削減額のデータはまだありません。'];
     } catch (e) { }
 
-    /* Sin llenado automático de datos y firmas de demostración. */
-    window.autofill = function () { };
-    try { window.loadSample = function () { }; } catch (e) { }
-
-    /* Nadie cambia de identidad dentro del sistema. */
-    var _sw = window.switchProfile;
-    window.switchProfile = function (id, rerender) { return _sw.call(this, CMP.meId, rerender); };
-
     /* Sin selector "Ver como" ni botones del simulador. */
     var st = document.createElement('style');
     st.textContent = 'label[for="profileSel"],#profileSel,[data-viewas],[data-act="reset"],[data-act="doReset"],[data-act="autofill"],[data-sig="demo"],[data-sample],.demo-only{display:none!important}';
     document.head.appendChild(st);
 
-    /* Inicio con el usuario del portal: idioma y ventana pedida. */
-    window.hostInit = function (m) {
-      try { SIM = false; } catch (e) { }
-      m = m || {};
-      if (['en', 'es', 'ja'].indexOf(m.lang) >= 0) S.lang = m.lang;
-      if (S.tab === 'new' && profile().roles.indexOf('req') < 0) S.tab = 'inbox';
-      if (m.tab && TABS.indexOf(m.tab) >= 0) S.tab = (m.tab === 'new' && isBuyer() && profile().roles.indexOf('req') < 0) ? 'inbox' : m.tab;
-      if (m.tab === 'bdash') { S.tab = 'bdash'; BD.pend = m.sec || null; BD.only = m.sec ? (m.sec === 'rfq' ? ['rfq', 'docs'] : [m.sec]) : null; if (m.sec === 'team') BD.scope = 'team'; }
-      save(); renderHeader(); render();
-    };
 
-    /* Los cambios entrantes no interrumpen la firma en curso. */
-    try { var _ss = window.signSend; window.signSend = function () { var x = _ss.apply(this, arguments); flush(); return x; }; } catch (e) { }
   }
 })();

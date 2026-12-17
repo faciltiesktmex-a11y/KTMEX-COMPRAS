@@ -396,7 +396,9 @@ function dimString(L){ return `${L.id} | ${L.cc}-${L.div}-${L.loc}-${L.sbu} | ${
 /* =====================================================================
    PASO 1 — VALIDADOR DE COMPRA
    ===================================================================== */
-function renderNew(){
+function renderNew(mode){   /* V3.0: una sola función (antes 7 capas en 03). renderNew('base') = formulario sin pasos externos, lo usa el Validador. */
+  const H = KXH, baseOnly = mode==='base';
+  if(!baseOnly && S.tab==='gest' && H.gestView && H.gestView()) return;
   const f = S.form, p = profile();
   const deptOpts = DEPTS.map(d => `<option value="${d.code}" ${d.code===f.dept?'selected':''}>${esc(d.code)} · ${esc(d.name)}</option>`).join('');
   $('#main').innerHTML = `
@@ -449,6 +451,13 @@ function renderNew(){
    <aside class="card card-b sticky" id="panel" aria-live="polite"></aside>
   </div>`;
   fillItemSelect(); renderPhotos(); updatePanel();
+  if(H.flowBox) H.flowBox();                                                        /* cadena de aprobación del área */
+  if(baseOnly) return;
+  if(H.newSections){ try{ H.newSections(); }catch(e){ console.error('sc',e); } }     /* formulario por secciones */
+  if(H.newForm) H.newForm();                                                        /* activo fijo y flujo */
+  if(H.receiptRule) H.receiptRule();                                                /* fecha mínima de recepción */
+  if(H.fxLock) H.fxLock();                                                          /* tipos de cambio */
+  if(H.newSecWrap) H.newSecWrap();                                                  /* secciones plegables */
 }
 
 function fillItemSelect(){
@@ -554,17 +563,7 @@ function makeSamplePhoto(label){
   x.fillStyle='#95a5a6'; x.beginPath(); x.arc(160,130,62,0,7); x.fill(); x.fillStyle='#7f8c8d'; x.beginPath(); x.arc(160,130,30,0,7); x.fill();
   x.fillStyle='#fff'; x.font='600 18px sans-serif'; x.fillText(label,14,30); return c.toDataURL('image/jpeg',.8);
 }
-function loadSample(n){
-  const p = profile();
-  if(n===1){
-    S.form = Object.assign(blankForm(), {dept:'FC', budgetId:'26KTE-QG004', item:'FAC-0112', desc:'Kit de sello mecánico Barnes SE3 3HP (sello, empaques y o-rings) para bombas de agua 1 y 2', qty:'3', unit:'set', receipt:'2026-10-30', purpose:'Mantenimiento semestral de bombas de agua: sello con fuga en bomba 2, riesgo de paro del suministro a planta.', price:'11978', cur:'MXN'});
-  } else {
-    S.form = Object.assign(blankForm(), {dept:'FC', budgetId:'26KTE-QG010', item:'FAC-0071', desc:'Mezcladora monomando Helvex E-905 para lavabo', qty:'3', unit:'pc', receipt:'2026-10-28', purpose:'Reemplazo de mezcladoras dañadas en baños de oficinas (fuga de agua).', price:'1050', cur:'MXN'});
-  }
-  if(p.dept!=='FC'){ S.profile='pedro'; }
-  const key='sample'+n; PHOTOS[key]=makeSamplePhoto(n===1?'Bomba 2 · sello':'Lavabo · fuga'); S.form.photos=[{name:n===1?'bomba2_sello.jpg':'lavabo_fuga.jpg', key}];
-  save(); renderHeader(); renderNew();
-}
+function loadSample(){ /* V3.0: solicitudes de ejemplo eliminadas */ }
 function validateForm(mark=true){
   const f = S.form, miss = [];
   const need = [['reqDate','f.reqDate'],['budgetId','f.budget'],...(f.kind==='svc'?[]:[['item','f.material']]),['desc','f.desc'],['qty','f.qty'],['unit','f.units'],['receipt','f.receipt'],['purpose','f.purpose'],['price','f.unitPrice']];
@@ -1178,11 +1177,18 @@ function pendingAll(r){ const st = STAGES[SIDX[r.rfq.stage]]; return st ? stageR
 function pendingRoles(r){ const st = STAGES[SIDX[r.rfq.stage]], all = pendingAll(r); return st && st.k==='ringi_acc' ? all.slice(0,1) : all; }
 
 
-function switchProfile(id, rerender){
-  S.profile = id; const p = profile();
+function switchProfile(id, rerender){   /* V3.0: una sola función (antes 5 capas). La identidad siempre es la del usuario que inició sesión; aquí solo se reacomoda la vista. */
+  const wasAlta = S.tab==='alta';
+  const p = profile();
+  const buy = p.grp==='buy' || bdNameIx(p.name)>=0 || cmpPadm(p);
+  if(buy){ S.tab='hub'; BD.scope=null; } else if(S.tab==='bdash'||S.tab==='hub') S.tab='inbox';        /* compradores: ventanillas */
+  if(p.grp==='padm') S.tab='dash'; else if(S.tab==='dash') S.tab='inbox';                              /* administración: panel */
   if(S.tab==='new' && p.roles.includes('req') && DEPT[p.dept]){ S.form.dept = p.dept; S.form.budgetId=''; }
   if(rerender && !p.roles.includes('req') && S.tab==='new') S.tab = 'inbox';
   save(); renderHeader(); render();
+  if(S.tab==='bdash' && BD.shown!==S.profile) renderBd();
+  if(wasAlta && S.tab!=='alta'){ try{ S.tab='alta'; AL.keep=true; AL.view=alCanCreate(profile())?'new':'inbox'; AL.edit=null; AL.cur=null; save(); renderHeader(); render(); }catch(e){} }   /* no sacar de Altas */
+  if(KXH.areaAutofill) KXH.areaAutofill();
 }
 function roleBanner(){
   const p = profile(); if(p.roles.includes('req')) return '';
@@ -1395,19 +1401,7 @@ function signSend(){
   if(S.follow && nx!=='done'){ const o = ownerOf(r, pendingRoles(r)[0]); if(o && o.id!==S.profile){ S.profile = o.id; toast(t('r.nowAs',{n:o.name})); } }
   save(); renderHeader(); renderRfq(); window.scrollTo({top:0, behavior:'smooth'});
 }
-function autofill(){
-  const r = activeReq(), q = r.rfq, st = STAGES[SIDX[q.stage]], L = BY_ID[r.budgetId];
-  const base = +q.budgetAmt || r.gross;
-  if(st.k==='requester'){ q.others = {warranty:true, jsa:true, gemba:true}; if(!q.sugg[1]) q.sugg[1]='Grainger México'; if(!q.sugg[2]) q.sugg[2]='Urrea Herramientas'; q.score={price:'50',lead:'20',tech:'30'}; }
-  if(st.k==='manager' && !q.mgrC) q.mgrC = t('demo.mgrC');
-  if(st.k==='bm_staff'){ q.buyer = q.buyer || profile().name; const names=[q.sugg[0]||'MAFA', q.sugg[1]||'Grainger México', q.sugg[2]||'Urrea Herramientas'];
-    const f=[[.97,10,9],[1.08,6,8],[.9,25,6]]; q.sups = names.map((n,i)=>({n, p:String(Math.round(base*f[i][0])), l:String(f[i][1]), tq:String(f[i][2])})).concat([{n:'',p:'',l:'',tq:''}]);
-    const b = bmScores(q).find(s=>s.best); q.sel = String(b.i); q.reason = q.reason || t('demo.reason'); }
-  if(st.k==='ringi_pic'){ const g=q.rg; g.content = g.content || t('demo.content'); g.invest = g.invest || t('demo.invest'); }
-  if(st.k==='ringi_acc'){ q.rg.acc = q.rg.acc || (L?.type==='I' ? 'fa' : 'exp'); q.rg.cat = q.rg.cat || (L?.type==='I' ? 'investment' : 'consumables'); }
-  save(); renderRfq();
-  requestAnimationFrame(() => myRoles(r).forEach(role => { const key=r.id+'-'+role; const el=$(`[data-signame="${key}"]`); if(el) PADS[key]?.synth(el.value.trim()||'Demo'); }));
-}
+function autofill(){ /* V3.0: «Llenar datos y firmas demo» eliminado */ }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-viewas]'); if(v){ e.stopPropagation(); switchProfile(v.dataset.viewas, false); return; }
   const g = e.target.closest('[data-act="guideToggle"]'); if(g){ S.guide = !S.guide; save(); renderNew(); return; }
@@ -1465,25 +1459,12 @@ Object.assign(I, {
 const normN = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w.length>1);
 const HOST_USERS = {};
 let SIM = false;
-function hostInit(m){
-  SIM = !!m.sim;
-  const u = m.user || {};
-  for(let i=PROFILES.length-1;i>=0;i--) if(String(PROFILES[i].id).startsWith('host-')) PROFILES.splice(i,1);
-  let pid = HOST_USERS[String(u.username||'').toLowerCase()] || null;
-  if(!pid && u.nombre){ const a = normN(u.nombre);
-    const hit = PROFILES.map(p=>({p, n: normN(p.name).filter(w=>a.includes(w)).length})).filter(x=>x.n>=2).sort((x,y)=>y.n-x.n)[0];
-    if(hit) pid = hit.p.id; }
-  if(!pid && u.nombre){
-    const comp = u.rol==='compras';
-    const lab = comp ? ['Purchasing','Compras','購買'] : u.rol==='ingeniero' ? ['Facilities Engineer','Ingeniero Facilities','ファシリティエンジニア'] : ['Facilities Technician','Técnico Facilities','ファシリティ技術員'];
-    PROFILES.unshift({id:'host-'+(u.username||'user'), name:u.nombre, role:lab, dept: comp?'SP':'FC', roles: comp?['pur']:['req','rgPic'], grp: comp?'pur':'req'});
-    pid = PROFILES[0].id;
-  }
-  if(pid) S.profile = pid;
+function hostInit(m){   /* V3.0: inicio con el usuario del portal (idioma y ventana pedida) */
+  SIM = false; m = m || {};
   if(['en','es','ja'].includes(m.lang)) S.lang = m.lang;
   if(S.tab==='new' && !profile().roles.includes('req')) S.tab = 'inbox';
-  if(m.tab && TABS.includes(m.tab)) S.tab = (m.tab==='new' && typeof isBuyer==='function' && isBuyer()) ? 'inbox' : m.tab;
-  if(m.tab === 'bdash'){ if(!isBuyer()){ try{ switchProfile(BUYERS[0].id,false); }catch(e){} } S.tab='bdash'; BD.pend = m.sec || null; BD.only = m.sec ? (m.sec==='rfq' ? ['rfq','docs'] : [m.sec]) : null; if(m.sec==='team') BD.scope='team'; }
+  if(m.tab && TABS.includes(m.tab)) S.tab = (m.tab==='new' && isBuyer() && !profile().roles.includes('req')) ? 'inbox' : m.tab;
+  if(m.tab==='bdash'){ S.tab='bdash'; BD.pend=m.sec||null; BD.only=m.sec?(m.sec==='rfq'?['rfq','docs']:[m.sec]):null; if(m.sec==='team') BD.scope='team'; }
   save(); renderHeader(); render();
 }
 
@@ -1567,7 +1548,7 @@ function renderRfq(){
 
 
 
-/* ---- V9.26.0: tipos de cambio editables ---- */
+/* ---- tipos de cambio editables ---- */
 Object.assign(I, {'fx.mxn':['MXN per 1 USD','MXN por 1 USD','1 USDあたりMXN'],'fx.jpy':['JPY per 1 USD','JPY por 1 USD','1 USDあたりJPY']});
 function applyRates(mx, jp){ mx = parseFloat(mx); jp = parseFloat(jp); if(mx>0) FX = mx; if(jp>0) JPY_PER_USD = jp; S.rates = {fx:FX, jpy:JPY_PER_USD}; save(); }
 if(S.rates) applyRates(S.rates.fx, S.rates.jpy);
@@ -1598,19 +1579,15 @@ document.addEventListener('click', e => {
   save(); renderNew();
 });
 
-/* ---- V9.25.0 · Flows Req: cadena de aprobación por solicitante (hoja del cliente) ---- */
+/* ---- Flows Req: cadena de aprobación por solicitante (hoja del cliente) ---- */
 const FLCOL = {sp1:0, sp2:1, mgr:2, rgAmgr:1, rgMgr:2, rgPurchase:3, rgSmgr:4, rgGm:5};
 const flNorm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(Boolean);
 const flTitle = s => String(s||'').toLowerCase().replace(/(^|[\s\/])([a-záéíóúñü])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s+/g,' ').trim();
-function flowList(){ try{ return window.parent.KT_FLOWS || []; }catch(e){ return []; } }
-function flowOf(r){
-  const L = flowList(); if(!L.length || !r) return null;
-  if(r.flowIx!=null && L[r.flowIx]) return L[r.flowIx];
-  const a = flNorm(r.requester); let best = -1, bs = 0;
-  L.forEach((f,i)=>{ if(f.pf==='APPROVER PROFILE') return; const b = flNorm(f.n); const c = a.filter(w=>b.includes(w)).length; const sc = c/Math.max(a.length,b.length,1); if(c>=2 && sc>bs){ bs = sc; best = i; } });
-  
-  if(best>=0){ r.flowIx = best; return L[best]; }
-  return null;
+function flowList(){ return (window.CMP && CMP.flowRows) || []; }   /* V3.0: cadenas de aprobación de CMP_FLUJOS */
+function flowOf(r){   /* V3.0: la cadena del solicitante (quien creó la solicitud) en CMP_FLUJOS */
+  if(!r) return null;
+  const by = window.CMP ? CMP.creatorOf(r) : '';
+  return flowList().find(f=>f.user===by) || null;
 }
 function kxPurchOwn(r){ try{ const f = flowOf(r); if(f) return /PURCHASING/i.test(f.div||''); const p = PROFILES.find(x=>x.name===(r&&r.requester)); return !!(p && p.dept==='SP'); }catch(e){ return true; } }
 const kxNoBuyRg = r => !!r && !kxPurchOwn(r);
@@ -1636,10 +1613,10 @@ function ownersOf(r, role){
   if(v!=null && v!=='SKIP' && v!=='-'){ const n = flowNames(v); if(n.length) return n.map(flProfile); }
   const o = ownerOfBase(r, role); return o ? [o] : [];
 }
-function ownerOfBase(r, role){
-  if(role==='req' || role==='rgPic') return PROFILES.find(p=>p.name===r.requester) || PROFILES[0];
-  if(role==='relMgr'){ const v = flowOf(r||{}) ? flowVal(r||{}, 'mgr') : null; const n = flowNames(v)[0]; if(n) return flProfile(n); return PROFILES.find(p=>p.roles.includes('relMgr')); }
-  return PROFILES.find(p=>p.roles.includes(role));
+function ownerOfBase(r, role){   /* V3.0: responsables por rol desde CMP_PERFILES / CMP_FLUJOS */
+  if(role==='req' || role==='rgPic'){ const by = window.CMP ? CMP.creatorOf(r) : ''; return PROFILES.find(p=>(by && p.user===by) || p.name===(r && r.requester)) || profile(); }
+  if(role==='relMgr'){ const f = flowOf(r||{}), v = f ? f.a[2] : ''; if(v && v!=='SKIP') return flProfile(String(v).split('/')[0]); }
+  return PROFILES.find(p=>(p.roles||[]).includes(role));
 }
 function ownerOf(r, role){ return ownersOf(r, role)[0]; }
 function myRoles(r, p=profile()){ return pendingRoles(r).filter(role => ownersOf(r, role).some(o=>o && o.id===p.id)); }
@@ -1656,7 +1633,7 @@ function stageSkipped(r, st){
 function nextStage(r, k){ if(k==='bm_srmanager' && !r.rfq.ringiGo) return 'done'; let i = SIDX[k]+1; while(i < STAGES.length && stageSkipped(r, STAGES[i])) i++; return i < STAGES.length ? STAGES[i].k : 'done'; }
 Object.assign(I, {'pg.flw':['Approvers · Flows Req sheet','Aprobadores · hoja Flows Req','承認者・Flows Req シート']});
 
-/* V9.28: "Ver como" muestra solo al solicitante y a los aprobadores de su jerarquía (hoja Flows Req). */
+/* "Ver como" muestra solo al solicitante y a los aprobadores de su jerarquía (hoja Flows Req). */
 function visProfiles(){
   try{
     flEnsureAll();
@@ -1680,7 +1657,7 @@ function visProfiles(){
   }catch(e){ return PROFILES; }
 }
 
-/* ---- V9.27.0 · foto por perfil (personalizable) ---- */
+/* ---- foto por perfil (personalizable) ---- */
 Object.assign(I, {
  'av.set':['Add or change photo for this profile','Agregar o cambiar la foto de este perfil','このプロファイルの写真を追加／変更'],
  'av.del':['Remove photo','Quitar foto','写真を削除'],
@@ -1993,7 +1970,7 @@ Object.assign(I, {
  'd.sumcur':['Total ({c})','Total ({c})','合計（{c}）'],'d.none':['No results','Sin resultados','該当なし'],
  'd.act':['Plan','Plan','計画'],
 });
-function isAdm(){ const p=profile(); return !!(p && p.roles && p.roles.includes('padm')); }
+function isAdm(){ const p=profile(); return !!((window.__kxDash && S.tab==='dash') || (p && ((p.roles||[]).includes('padm') || p.admin))); }   /* V3.0: administración de Compras */
 PROFILES.push({id:'admpur', name:'Administración de Compras', role:['Administrator · Purchasing area','Administrador · Área de Compras','管理者・購買部門'], dept:'SP', roles:['padm'], grp:'padm'});
 
 (function(){ const st=document.createElement('style'); st.textContent=`
@@ -2149,13 +2126,11 @@ document.addEventListener('click',e=>{
 
 /* ---- enganche con la app: pestaña, perfil, render ---- */
 TABS.push('dash');
-const _sp0 = switchProfile;
-switchProfile = function(id, rerender){ const adm = (PROFILES.find(p=>p.id===id)||{}).grp==='padm'; if(adm) S.tab='dash'; else if(S.tab==='dash') S.tab='inbox'; _sp0(id, rerender); };
 
 window.BUYER_DATA={"rfq":[],"sav":[]};
 window.BUYER_PHOTOS={};
 /* =====================================================================
-   V9.30 · Compradores: perfil con foto + dashboard individual (simulador).
+   Compradores: perfil con foto + dashboard individual (simulador).
    Las OC y facturas del reporte se reparten entre los compradores de forma simulada (por número de OC).
    ===================================================================== */
 const BUYER_PHOTOS = window.BUYER_PHOTOS || {};
@@ -2186,7 +2161,7 @@ Object.assign(I, {
 });
 function bdNameIx(name){ const f=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/[^A-Z]+/).filter(Boolean); const nm=f(name);
   return BUYERS.findIndex(b=>{ const bn=f(b.name); return bn.filter(w=>nm.includes(w)).length>=Math.min(3,bn.length); }); }
-function isBuyer(){ const p=profile(); return !!(p && (p.grp==='buy' || bdNameIx(p.name)>=0 || cmpPadm(p))); }
+function isBuyer(){ const p=profile(); return !!(p && (p.roles||[]).some(x=>x==='buy'||x==='pur'||x==='padm')); }   /* V3.0: por rol */
 
 const BD = {ix:null, timer:null};
 function bdHash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
@@ -2412,8 +2387,6 @@ function mountRoster(){ const slot=document.getElementById('bd-roster-slot'); if
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bscope]'); if(b&&S.tab==='bdash'){ BD.scope=b.dataset.bscope; renderBd(); } });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bswitch]'); if(b){ if(b.dataset.bpend) BD.pend=b.dataset.bpend; BD.only=null; switchProfile(b.dataset.bswitch,true); if(S.tab!=='bdash'){ S.tab='bdash'; save(); renderHeader(); render(); } } });
 TABS.push('bdash');
-const _sp1 = switchProfile;
-switchProfile = function(id, rerender){ const pp=PROFILES.find(p=>p.id===id)||{}, buy=pp.grp==='buy'||bdNameIx(pp.name)>=0||cmpPadm(pp); if(buy){ S.tab='hub'; BD.scope=null; } else if(S.tab==='bdash'||S.tab==='hub') S.tab='inbox'; _sp1(id, rerender); if(S.tab==='bdash' && BD.shown!==S.profile) renderBd(); };
 document.addEventListener('change',e=>{ const el=e.target; if(!el.matches||S.tab!=='bdash') return; const me=profile(), P=bdPrefs(me);
   if(el.dataset.bsec){ const k=el.dataset.bsec; P.hide=P.hide.filter(x=>x!==k); if(!el.checked) P.hide.push(k); }
   else if(el.dataset.bpref){ const k=el.dataset.bpref; P[k]= k==='accent'?el.value:Math.max(0,+el.value||0); }
@@ -3780,17 +3753,7 @@ setTimeout(tgPendPublish,1400); setInterval(tgPendPublish,1500);
  function scan(){ q=false; document.querySelectorAll('button').forEach(b=>{ if(b.closest('.tour-card,.tg-hold')||b.classList.contains('kxb-row')) return; const x=(b.textContent||'').trim(); if(x&&x.length<70&&RX.test(x)&&!b.classList.contains('kt-green')) b.classList.add('kt-green'); }); }
  new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(scan); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); scan(); })();
 
-/* ===== Cambio de usuario sin conflictos: el selector «Ver como» manda también en el portal y no saca de Alta ===== */
-(function(){ const _sp = switchProfile;
-  switchProfile = function(id, rerender){ const wasAlta = S.tab === 'alta';
-    _sp(id, rerender);
-    try{ const pr = profile(); if(pr){ const P = window.parent; if(P && P !== window){ const isPed = pr.id === 'pedro';
-      P.__ktSimUser = isPed ? null : {id: pr.id, name: pr.name}; P.__ktProf = pr.id;
-      try{ if(isPed) localStorage.removeItem('ktmex_sim_user'); else localStorage.setItem('ktmex_sim_user', JSON.stringify({id: pr.id, name: pr.name})); }catch(e){}
-      try{ P.ktSimLabel_ && P.ktSimLabel_(); P.ktRefreshBuy_ && P.ktRefreshBuy_(); P.KT_PEND = null; }catch(e){} } } }catch(e){}
-    if(wasAlta && S.tab !== 'alta'){ try{ S.tab = 'alta'; AL.keep = true; AL.view = alCanCreate(profile()) ? 'new' : 'inbox'; AL.edit = null; AL.cur = null; save(); renderHeader(); render(); }catch(e){} }
-  };
-})();
+/* V3.0: «Ver como» y usuario simulado eliminados; «no sacar de Altas» quedó dentro de switchProfile() */
 (function(){ const st = document.createElement('style'); st.textContent = '#tourCard{margin-bottom:54px}'; document.head.appendChild(st); })();
 
 /* ------------------------------ inicio ------------------------------ */

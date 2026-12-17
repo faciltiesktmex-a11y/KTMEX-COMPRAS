@@ -111,7 +111,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
         </div>
       </div>
       <div class="hero-right">
-        <div class="hero-tag"><strong>Inicio</strong><small>FC management System V.0</small></div>
+        <div class="hero-tag"><strong>Inicio</strong><small>Compras KTMEX · V3.0</small></div>
         <svg class="poly" viewBox="0 0 700 700" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 700,0 700,700 220,700 350,500 180,310" fill="#1764c8"/><polygon points="0,0 360,0 180,310 0,430" fill="#55b2ff"/><polygon points="360,0 700,0 700,270 470,320 180,310" fill="#2879db"/><polygon points="180,310 470,320 700,520 700,700 220,700 350,500" fill="#0c3c91" opacity=".55"/></svg>
         <div class="orbit o1">▤</div><div class="orbit o2">♧</div><div class="orbit o3">🛒</div><div class="orbit o4">▣</div>
         <svg class="world" viewBox="0 0 800 360" aria-label="Red logística global">
@@ -226,7 +226,12 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
  }));
  $('clock').title='Hora local';
  try{ const sv=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(sv&&sv.t&&sv.u){ TOKEN=sv.t; USER=sv.u; enterPortal(); } }catch(e){}
- if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+ /* Service worker: se actualiza en cada visita; si una versión nueva toma el control, se recarga una sola vez. */
+ if('serviceWorker' in navigator){
+   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadCtrl||reloaded) return; reloaded=true; location.reload(); });
+   window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+ }
 })();
 </script>
 </body></html>

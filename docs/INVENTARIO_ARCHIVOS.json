@@ -1,5 +1,5 @@
 {
- "version": "3.0.1",
+ "version": "3.0.2",
  "archivos": [
   {
    "path": "assets/formatos-oficiales.b64",
@@ -31,11 +31,11 @@
   },
   {
    "path": "index.html",
-   "bytes": 21064
+   "bytes": 21442
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 39100
+   "bytes": 38276
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -43,11 +43,11 @@
   },
   {
    "path": "js/motor/02-nucleo.js",
-   "bytes": 2146261
+   "bytes": 2143384
   },
   {
    "path": "js/motor/03-modulos.js",
-   "bytes": 1081523
+   "bytes": 1080861
   },
   {
    "path": "js/motor/04-rfq-facturas.js",
@@ -71,7 +71,7 @@
   },
   {
    "path": "js/motor/09-estilos-bandeja.js",
-   "bytes": 66755
+   "bytes": 66714
   },
   {
    "path": "js/motor/10-personalizacion.js",
@@ -79,7 +79,7 @@
   },
   {
    "path": "js/motor/11-visor.js",
-   "bytes": 240420
+   "bytes": 240357
   },
   {
    "path": "js/motor/12-arranque.js",
@@ -91,7 +91,7 @@
   },
   {
    "path": "service-worker.js",
-   "bytes": 1166
+   "bytes": 1430
   },
   {
    "path": "windows/administration.html",

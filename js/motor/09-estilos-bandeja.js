@@ -100,7 +100,7 @@
   setInterval(dress,1500); dress();
 })();
 ;(function(){ /* accesos directos desde Inicio (solo navegación) */
-  try{ var _ia=isAdm; isAdm=function(){ return (window.__kxDash&&S.tab==='dash')||_ia(); }; }catch(e){}
+  /* V3.0: la condición del panel quedó dentro de isAdm() */
   function L3(a){ try{ return a[{es:0,en:1,ja:2}[S.lang]]||a[0]; }catch(e){ return a[0]; } }
   function rdash(m){ try{
     var me=profile(), list=S.reqs.filter(function(r){return r.requester===me.name;});

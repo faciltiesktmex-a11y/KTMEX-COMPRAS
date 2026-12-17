@@ -1,4 +1,21 @@
-const CACHE='ktmex-compras-v3-0-1';
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['./','./index.html','./config.js','./manifest.webmanifest','./css/compras-app.css','./compras-app.html','./js/core/datos.js','./assets/icon-192.png','./assets/icon-512.png']);await self.skipWaiting();})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;if(e.request.method!=='GET')return;const isCode=/\.(html|js|css|webmanifest)$/.test(u.pathname);e.respondWith((async()=>{if(isCode){try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok){const c=await caches.open(CACHE);c.put(e.request,r.clone());}return r;}catch(err){return (await caches.match(e.request))||Response.error();}}const hit=await caches.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok)(await caches.open(CACHE)).put(e.request,r.clone());return r;}catch(err){return hit||Response.error();}})());});
+/* KTMEX Compras V3.0.2 · Service worker
+   Siempre pide la versión publicada (red primero) y solo usa la copia guardada si no hay conexión.
+   La V2.3 servía la página principal "/" desde la copia guardada y dejaba el portal viejo. */
+const CACHE='ktmex-compras-v3-0-2';
+const SHELL=['./','./index.html','./config.js','./manifest.webmanifest','./css/compras-app.css','./compras-app.html','./js/core/datos.js','./assets/icon-192.png','./assets/icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{ const c=await caches.open(CACHE); await Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{}))); await self.skipWaiting(); })()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{ for(const k of await caches.keys()) if(k!==CACHE) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('fetch',e=>{
+  const req=e.request, u=new URL(req.url);
+  if(req.method!=='GET' || u.origin!==location.origin) return;
+  e.respondWith((async()=>{
+    try{
+      const r=await fetch(req,{cache:'no-store'});
+      if(r && r.ok && r.type==='basic'){ const c=await caches.open(CACHE); c.put(req,r.clone()).catch(()=>{}); }
+      return r;
+    }catch(err){
+      const hit=await caches.match(req,{ignoreSearch:req.mode==='navigate'}) || (req.mode==='navigate' ? await caches.match('./index.html') : null);
+      return hit || Response.error();
+    }
+  })());
+});

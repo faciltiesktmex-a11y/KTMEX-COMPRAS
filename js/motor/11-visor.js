@@ -59,7 +59,7 @@
  var t=null; function run(){ clearTimeout(t); t=setTimeout(function(){ try{ document.querySelectorAll(SEL).forEach(fix); }catch(x){} },60); }
  try{ new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){} setInterval(run,1500); run(); })();
 
-/* ===== V9.34 · Limpieza de pantallas viejas ===== */
+/* ===== Limpieza de pantallas viejas ===== */
 (function(){
   try{
     var GONE={mine:1,hub:1};
@@ -79,10 +79,10 @@
         document.querySelectorAll('[data-tab="budget"]').forEach(function(b){ b.style.display='none'; });
       }catch(e){}
     },600);
-  }catch(e){ console.error('V9.34',e); }
+  }catch(e){ console.error('limpieza',e); }
 })();
 
-/* ===== V9.35 · Ringi: visor de borde a borde y hoja recortada a su contenido ===== */
+/* ===== Ringi: visor de borde a borde y hoja recortada a su contenido ===== */
 (function(){
   try{
     var st=document.createElement('style');
@@ -109,10 +109,10 @@
         });
       }catch(e){}
     },500);
-  }catch(e){ console.error('V9.35',e); }
+  }catch(e){ console.error('visor ringi',e); }
 })();
 
-/* ===== V9.36 · Estudio de edición del visor (texto enriquecido, objetos, gráficas, imágenes y pinceles) ===== */
+/* ===== Estudio de edición del visor (texto enriquecido, objetos, gráficas, imágenes y pinceles) ===== */
 (function(){
  if(window.__kxStudio) return;
  var D=document;
@@ -560,7 +560,7 @@
 })();
 
 
-/* ===== V9.37 · Encabezado estructurado en celular / iPad (paso, folio, flujo y estado en filas) ===== */
+/* ===== Encabezado estructurado en celular / iPad (paso, folio, flujo y estado en filas) ===== */
 (function(){ if(window.__kxPH) return; window.__kxPH=1;
  var esc=function(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
  function phase(){ try{ var r=activeReq(), q=r&&r.rfq, st=String(q&&q.stage||''); if(st.indexOf('ringi_')===0) return 2; if(st.indexOf('bm_')===0) return 1; if(st==='done') return 3; return 0; }catch(e){ return 0; } }
@@ -572,7 +572,7 @@
  setInterval(deco,300); window.addEventListener('resize',deco); deco();
 })();
 
-/* ===== V9.38 · Capa de traducción final (español · inglés · japonés) para textos que quedaban fijos ===== */
+/* ===== Capa de traducción final (español · inglés · japonés) para textos que quedaban fijos ===== */
 (function(){ if(window.__kxI18nL) return; window.__kxI18nL=1;
  var LG=function(){ try{ if(typeof S!=='undefined'&&S&&S.lang) return S.lang; }catch(e){} return 'es'; };
  var E=[
@@ -603,7 +603,7 @@
  setInterval(function(){ var l=LG(); if(l!==last){ last=l; run(); } },500); setTimeout(run,800);
 })();
 
-/* ===== V9.39 · Constructor de análisis para dashboards (estilo Power BI, más amigable) ===== */
+/* ===== Constructor de análisis para dashboards (estilo Power BI, más amigable) ===== */
 (function(){
  if(window.__kxA) return; window.__kxA=1;
  var D=document;
@@ -1011,7 +1011,7 @@
  window.__kxAnalytics={open:open,close:close,_st:ST};
 })();
 
-/* ===== V9.41 · Acceso rápido con PIN universal o patrón (compartido entre portal y compras) ===== */
+/* ===== Acceso rápido con PIN universal o patrón (compartido entre portal y compras) ===== */
 (function(){ if(window.KXQ) return;
  var D=document, enc=new TextEncoder();
  var LG=function(){ try{ if(typeof S!=='undefined'&&S&&S.lang) return S.lang; }catch(e){} try{ return (typeof LANG!=='undefined'&&LANG)||'es'; }catch(e){ return 'es'; } };
@@ -1074,7 +1074,7 @@
  window.KXQ={norm:norm,get:get,put:put,last:last,forget:forget,setup:setup,verify:verify,pinPad:pinPad,patPad:patPad,wizard:wizard,prompt:prompt,T:T};
 })();
 
-/* ===== V9.40 · Firma en ventana emergente de pantalla completa (dibujar, firma guardada, PIN o patrón, con sello digital opcional) ===== */
+/* ===== Firma en ventana emergente de pantalla completa (dibujar, firma guardada, PIN o patrón, con sello digital opcional) ===== */
 (function(){ if(window.__kxSigFS) return; window.__kxSigFS=1;
  var D=document, T=function(en,es,ja){ try{ return [en,es,ja][LIDX[S.lang]]||es; }catch(e){ return es; } };
  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
