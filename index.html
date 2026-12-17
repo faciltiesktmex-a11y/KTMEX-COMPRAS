@@ -1,58 +1,222 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173b60"><meta name="description" content="Portal de Compras KTMEX">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png">
-<title>Compras KTMEX</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173e67">
+<meta name="description" content="KTMEX · Sistema de gestión de compras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<title>KTMEX · Sistema de gestión de compras</title>
 <style>
-:root{--navy:#173b60;--blue:#2a78d6;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fa;--white:#fff;--green:#16834a;--red:#c53b3b;--shadow:0 8px 28px rgba(15,35,60,.09)}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:var(--navy);color:#fff;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:42px;height:42px;border-radius:10px}.brand strong{display:block;font-size:17px}.brand small{opacity:.8}.wrap{max-width:1200px;margin:24px auto;padding:0 18px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.login{max-width:430px;margin:8vh auto}.h{font-size:21px;font-weight:700;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:white}.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700}.btn.secondary{background:#eaf0f7;color:var(--navy)}.btn.danger{background:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.module{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;cursor:pointer;min-height:115px}.module:hover{border-color:var(--blue);box-shadow:var(--shadow)}.module .ico{font-size:24px}.module strong{display:block;margin:8px 0 4px}.module small{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hidden{display:none!important}.notice{padding:10px 12px;border-radius:8px;background:#eef5ff;color:#194b7a;margin:10px 0;font-size:13px}.error{background:#fff0f0;color:#a32020}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f7f9fc;color:#42526b}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf2f7;font-size:11px;font-weight:700}.pill.ok{background:#e8f7ee;color:#176b3a}.pill.warn{background:#fff5dd;color:#8a5b00}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.muted{color:var(--muted)}.foot{font-size:11px;color:var(--muted);text-align:center;padding:20px}@media(max-width:600px){.top{padding:12px}.wrap{margin:14px auto;padding:0 10px}.card{padding:14px}.brand strong{font-size:15px}}
-</style></head><body>
-<header class="top"><div class="brand"><img src="assets/icon-192.png" alt="KTMEX"><div><strong>COMPRAS KTMEX</strong><small>Portal de gestión de compras</small></div></div><div class="row"><span id="who" class="muted" style="color:#dce8f5"></span><button id="logout" class="btn secondary hidden">Cerrar sesión</button></div></header>
-<main class="wrap">
-<section id="login" class="card login"><h1 class="h">Iniciar sesión</h1><p class="sub">Acceso independiente de Compras KTMEX.</p><div id="loginMsg" class="notice hidden"></div><form id="loginForm"><div class="field"><label>Usuario</label><input id="username" autocomplete="username" required></div><div class="field"><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Entrar</button></form></section>
-<section id="app" class="hidden"><div class="between"><div><h1 class="h">Panel de Compras</h1><p class="sub">Selecciona el módulo que deseas utilizar.</p></div><span id="apiState" class="pill">Conectando…</span></div><div id="msg" class="notice hidden"></div>
-<div id="home" class="grid">
-<div class="module" data-module="requests"><div class="ico">📥</div><strong>Solicitudes de compra</strong><small>Registro y seguimiento de solicitudes</small></div>
-<div class="module" data-module="rfq"><div class="ico">📑</div><strong>RFQ / Cotizaciones</strong><small>Solicitudes de cotización y proveedores</small></div>
-<div class="module" data-module="benchmark"><div class="ico">📊</div><strong>Bench Mark</strong><small>Comparativos y selección de proveedor</small></div>
-<div class="module" data-module="ringi"><div class="ico">🖋️</div><strong>RINGI</strong><small>Flujo de autorización corporativa</small></div>
-<div class="module" data-module="suppliers"><div class="ico">🏭</div><strong>Proveedores</strong><small>Catálogo y administración de proveedores</small></div>
-<div class="module" data-module="budget"><div class="ico">💰</div><strong>Presupuestos</strong><small>Control presupuestal</small></div>
-<div class="module" data-module="orders"><div class="ico">🧾</div><strong>Órdenes de compra</strong><small>Registro y seguimiento de órdenes</small></div>
-<div class="module" data-module="receipts"><div class="ico">📦</div><strong>Recepción</strong><small>Recepción de materiales y servicios</small></div>
-<div class="module" data-module="savings"><div class="ico">📉</div><strong>Ahorros</strong><small>Seguimiento de ahorros</small></div>
-<div class="module" data-module="admin"><div class="ico">⚙️</div><strong>Administración</strong><small>Usuarios, roles y permisos</small></div>
-</div>
-<section id="view" class="card hidden"><div class="between"><div><h2 id="viewTitle" class="h"></h2><p id="viewSub" class="sub"></p></div><button id="back" class="btn secondary">← Menú principal</button></div><div id="viewBody"></div></section>
-</section></main><div class="foot">KTMEX · Sistema independiente de Compras · V2.0</div>
-<script src="./config.js?v=20261217-2"></script><script>
-const $=id=>document.getElementById(id);let TOKEN='',USER=null;
-// La URL queda también como respaldo para evitar que una configuración antigua o no publicada
-// redirija las peticiones hacia GitHub Pages.
-const API=(window.KTMEX_CONFIG&&window.KTMEX_CONFIG.API_URL)||'https://script.google.com/macros/s/AKfycbzJsjenGh9c0Ag9knY9Oqndllxt-V7g4nzUnzE8jskIny2gk41TCDSrw4NrUrNCzpOfeQ/exec';
-async function call(action,p={}){
-  if(!API||!API.startsWith('https://script.google.com/macros/s/')) throw Error('La URL del servicio de Compras no está configurada correctamente.');
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...p}),redirect:'follow',cache:'no-store'});
-  const raw=await r.text();
-  let j; try { j=JSON.parse(raw); } catch(e) { throw Error('El servidor de Compras no devolvió JSON. HTTP '+r.status+'. Verifica la implementación de Apps Script.'); }
-  if(!r.ok) throw Error('Error HTTP '+r.status+' al comunicarse con Compras.');
-  if(!j.ok) throw Error(j.error||'Error de servidor');
-  return j.data;
-}
-function notice(id,text,error=false){const e=$(id);e.textContent=text;e.classList.remove('hidden','error');if(error)e.classList.add('error');}
-function showLogin(){ $('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');$('who').textContent=''; }
-function showApp(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=USER.display_name||USER.username; }
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{const d=await call('login',{username:$('username').value,password:$('password').value});TOKEN=d.token;USER=d.user;showApp();$('apiState').textContent='Conectado';$('apiState').className='pill ok';await loadRequests();}catch(x){notice('loginMsg',x.message,true);$('loginMsg').classList.remove('hidden');}});
-$('logout').onclick=async()=>{try{await call('logout');}catch(e){}TOKEN='';USER=null;showLogin();};
-document.querySelectorAll('.module').forEach(m=>m.onclick=()=>openModule(m.dataset.module));$('back').onclick=()=>{$('view').classList.add('hidden');$('home').classList.remove('hidden');};
-const titles={requests:'Solicitudes de compra',rfq:'RFQ / Cotizaciones',benchmark:'Bench Mark',ringi:'RINGI',suppliers:'Proveedores',budget:'Presupuestos',orders:'Órdenes de compra',receipts:'Recepción',savings:'Ahorros',admin:'Administración'};
-async function openModule(k){$('home').classList.add('hidden');$('view').classList.remove('hidden');$('viewTitle').textContent=titles[k]||k;$('viewSub').textContent='Compras KTMEX';$('viewBody').innerHTML='';try{if(k==='requests')await loadRequests();else if(k==='rfq')await loadRFQ();else if(k==='suppliers')await loadSuppliers();else if(k==='admin')await loadUsers();else $('viewBody').innerHTML='<div class="notice">Este módulo conserva su lugar en el sistema. Su flujo completo se incorporará en la siguiente entrega.</div>';}catch(e){$('viewBody').innerHTML='<div class="notice error"></div>';$('viewBody').firstChild.textContent=e.message;}}
-async function loadRequests(){const rows=await call('listRequests',{filters:{limit:100}});if($('view').classList.contains('hidden'))return;$('viewBody').innerHTML=`<div class="toolbar"><button class="btn" id="newReq">+ Nueva solicitud</button><button class="btn secondary" id="refreshReq">Actualizar</button></div><div id="reqForm"></div><div class="tablewrap"><table><thead><tr><th>Folio</th><th>Departamento</th><th>Área</th><th>Prioridad</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.folio)}</td><td>${esc(r.department)}</td><td>${esc(r.area)}</td><td>${esc(r.priority)}</td><td><span class="pill">${esc(r.status)}</span></td><td>${esc(String(r.created_at||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="6">Sin solicitudes registradas.</td></tr>'}</tbody></table></div>`;$('newReq').onclick=renderReqForm;$('refreshReq').onclick=loadRequests;}
-function renderReqForm(){$('reqForm').innerHTML=`<div class="card" style="box-shadow:none"><h3>Nueva solicitud</h3><div class="grid"><div class="field"><label>Departamento</label><input id="rDept" required></div><div class="field"><label>Área</label><input id="rArea" required></div><div class="field"><label>Prioridad</label><select id="rPriority"><option>NORMAL</option><option>ALTA</option><option>URGENTE</option></select></div><div class="field"><label>Moneda</label><select id="rCurrency"><option>MXN</option><option>USD</option><option>JPY</option></select></div></div><div class="field"><label>Justificación</label><textarea id="rJust" rows="2"></textarea></div><div class="grid"><div class="field"><label>Material / servicio</label><input id="rItem"></div><div class="field"><label>Especificación</label><input id="rSpec"></div><div class="field"><label>Cantidad</label><input id="rQty" type="number" min="0.01" step="0.01" value="1"></div><div class="field"><label>Unidad</label><input id="rUnit" value="PZA"></div></div><button class="btn" id="saveReq">Guardar solicitud</button></div>`;$('saveReq').onclick=async()=>{try{await call('createRequest',{payload:{department:$('rDept').value,area:$('rArea').value,priority:$('rPriority').value,currency:$('rCurrency').value,justification:$('rJust').value,items:[{description:$('rItem').value,specification:$('rSpec').value,quantity:Number($('rQty').value),unit:$('rUnit').value}]}});notice('msg','Solicitud guardada.');await loadRequests();}catch(e){notice('msg',e.message,true);}};}
-async function loadRFQ(){const d=await call('getRFQs');$('viewBody').innerHTML=`<div class="toolbar"><button class="btn" id="newRFQ">+ Crear RFQ</button><button class="btn secondary" id="rfqRefresh">Actualizar</button></div><div class="tablewrap"><table><thead><tr><th>Folio</th><th>Título</th><th>Estado</th><th>Etapa</th><th>Actualización</th></tr></thead><tbody>${(d.rfqs||[]).map(r=>`<tr><td>${esc(r.folio)}</td><td>${esc(r.titulo)}</td><td>${esc(r.estado)}</td><td>${esc(r.etapaEs)}</td><td>${esc(String(r.actualizado||'').slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="5">Sin RFQ registrados.</td></tr>'}</tbody></table></div>`;$('newRFQ').onclick=async()=>{try{const r=await call('rfqCrear');notice('msg','RFQ creado: '+r.folio);await loadRFQ();}catch(e){notice('msg',e.message,true);}};$('rfqRefresh').onclick=loadRFQ;}
-async function loadSuppliers(){const rows=await call('listSuppliers');$('viewBody').innerHTML=`<div class="toolbar"><button class="btn" id="newSup">+ Nuevo proveedor</button></div><div class="tablewrap"><table><thead><tr><th>Proveedor</th><th>Contacto</th><th>Correo</th><th>Estado</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.supplier_name)}</td><td>${esc(r.contact_name)}</td><td>${esc(r.email)}</td><td>${esc(r.status)}</td></tr>`).join('')||'<tr><td colspan="4">Sin proveedores registrados.</td></tr>'}</tbody></table></div>`;$('newSup').onclick=()=>{const n=prompt('Nombre del proveedor');if(!n)return;const email=prompt('Correo de contacto')||'';call('createSupplier',{payload:{supplier_name:n,email}}).then(loadSuppliers).catch(e=>notice('msg',e.message,true));};}
-async function loadUsers(){const rows=await call('adminListUsers');$('viewBody').innerHTML=`<div class="toolbar"><button class="btn" id="newUser">+ Crear usuario</button></div><div class="tablewrap"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Activo</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.username)}</td><td>${esc(r.display_name)}</td><td>${esc(r.role_id)}</td><td>${String(r.active)!=='false'?'Sí':'No'}</td></tr>`).join('')}</tbody></table></div>`;$('newUser').onclick=async()=>{const username=prompt('Usuario nuevo');if(!username)return;const password=prompt('Contraseña temporal (mínimo 14 caracteres)');if(!password)return;const role=prompt('Rol: REQUESTER, BUYER, APPROVER o VIEWER','REQUESTER');try{await call('adminCreateUser',{payload:{username,password,role_id:role}});await loadUsers();}catch(e){notice('msg',e.message,true);}};}
-function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
-</script></body></html>
+:root{--navy:#173e67;--navy2:#0d2c54;--blue:#2475d5;--blue2:#3598f2;--ink:#132f59;--muted:#64748b;--bg:#f3f7fc;--line:#e3eaf3;--white:#fff;--shadow:0 18px 45px rgba(22,56,100,.13)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+#loginShell{min-height:100vh;background:linear-gradient(135deg,#eef4fb,#f8fbff);display:grid;place-items:center;padding:24px}
+.login-card{width:min(430px,100%);background:#fff;border:1px solid #e1e8f0;border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.login-brand img{width:48px;height:48px;border-radius:12px}.login-brand strong{display:block;font-size:18px}.login-brand small{color:#718096}
+h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:0 0 20px}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px 13px;outline:none}.field input:focus{border-color:#2b7bd5;box-shadow:0 0 0 3px #dbeafe}
+.btn{border:0;border-radius:9px;background:#287bd4;color:#fff;padding:12px 18px;font-weight:700}.btn:hover{filter:brightness(1.04)}.btn:disabled{opacity:.6;cursor:wait}
+.msg{padding:10px 12px;border-radius:8px;background:#eaf5ff;color:#174a78;font-size:13px;margin:10px 0}.msg.error{background:#fff0f0;color:#9e2929}
+#portal{min-height:100vh;position:relative;overflow:hidden}
+.side-nav{position:fixed;z-index:20;left:14px;top:50%;transform:translateY(-50%);width:108px;max-height:calc(100vh - 32px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid #e4ebf4;border-radius:27px;padding:14px 10px;box-shadow:0 12px 34px rgba(24,52,89,.14);display:flex;flex-direction:column;align-items:center;gap:9px}
+.nav-item{width:100%;border:0;background:transparent;color:#53647d;border-radius:15px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;font-weight:650}
+.nav-item .ni{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#183d68}
+.nav-item.active .ni,.nav-item:hover .ni{background:#173e67;color:#fff;box-shadow:0 5px 14px #173e6740}
+.nav-sep{height:1px;width:70%;background:#e5ebf3;margin:2px 0}
+.lang{display:flex;background:#edf3fa;border-radius:20px;padding:3px;gap:2px}.lang button{border:0;background:transparent;border-radius:16px;padding:5px 7px;font-size:10px;font-weight:700;color:#53647d}.lang button.active{background:#173e67;color:white}
+.profile-dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#e6effa;color:#173e67;font-weight:800;border:2px solid #d5e3f3}
+.nav-caption{font-size:9px;color:#64748b;text-align:center;line-height:1.2;max-width:85px;overflow-wrap:anywhere}
+.nav-tools{display:flex;gap:5px}.nav-tools button{border:0;background:#f0f4f9;border-radius:50%;width:29px;height:29px;color:#526782}
+.clock{font-size:11px;font-weight:700;color:#445b78;text-align:center}.clock small{display:block;font-weight:500;color:#8190a4;margin-top:2px}
+.nav-logout{border:0;background:transparent;color:#526782;font-size:10px;display:grid;justify-items:center;gap:4px;padding:7px}
+.portal-main{margin-left:132px;min-height:100vh;padding:30px 36px 26px;display:flex;align-items:center;justify-content:center}
+.hero{position:relative;width:min(1500px,100%);min-height:min(745px,calc(100vh - 60px));border-radius:28px;overflow:hidden;background:#f8faff;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr}
+.hero-left{position:relative;z-index:2;padding:clamp(34px,4vw,70px);display:flex;flex-direction:column;justify-content:center;max-width:760px}
+.k-brand{display:flex;align-items:center;gap:13px;margin-bottom:25px}.k-brand img{width:47px;height:47px;border-radius:12px;box-shadow:0 4px 14px #173e6730}.k-brand strong{font-size:21px;letter-spacing:.04em}.k-brand small{display:block;color:#63748e;font-size:11px;letter-spacing:.05em}
+.hero h2{font-size:clamp(35px,4vw,57px);line-height:1.04;letter-spacing:-.035em;margin:0 0 14px;color:#142f59;max-width:600px}.hero h2 span{display:block;color:#2584df}
+.hero-copy{font-size:15px;line-height:1.65;color:#657791;max-width:560px;margin:0 0 26px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:710px}
+.quick{min-height:53px;border:1px solid #e2eaf4;border-radius:14px;background:#fff;box-shadow:0 5px 15px #1c47700c;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;color:#17345d;font-size:12px;font-weight:750;transition:.15s}
+.quick:hover{transform:translateY(-2px);border-color:#86b8ec;box-shadow:0 8px 20px #1c477018}
+.qico{width:33px;height:33px;flex:none;border-radius:10px;background:linear-gradient(145deg,#3c9cf1,#1766c8);color:white;display:grid;place-items:center;font-size:16px}
+.hero-right{position:relative;overflow:hidden;background:linear-gradient(145deg,#3295ee 0%,#1d65c7 54%,#123e91 100%);clip-path:polygon(0 0,100% 0,100% 100%,18% 100%,30% 78%,17% 55%)}
+.hero-right:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0 24%,#67b4ff35 24% 48%,transparent 48%),linear-gradient(35deg,transparent 0 46%,#0e3d9438 46% 70%,transparent 70%)}
+.poly{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.world{position:absolute;right:6%;bottom:16%;width:88%;height:47%;filter:drop-shadow(0 18px 16px #082b6c55)}
+.orbit{position:absolute;width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#cce8ff);border:5px solid #85d2ff;box-shadow:0 0 0 8px #bce8ff25,0 8px 18px #082e7c55;display:grid;place-items:center;color:#1457a8;font-size:27px}
+.o1{top:32%;left:26%}.o2{top:25%;left:53%}.o3{top:34%;right:19%}.o4{top:47%;right:4%}
+.pin-label{position:absolute;background:#143d7d;color:#fff;border:1px solid #8bc9ff;border-radius:14px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.pin-mx{bottom:28%;left:22%}.pin-jp{bottom:23%;right:15%}
+.hero-tag{position:absolute;top:35px;right:42px;color:#fff;text-align:right}.hero-tag strong{font-size:clamp(32px,4vw,50px);display:block}.hero-tag small{font-size:12px;opacity:.85}
+.home-footer{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#8291a5;font-size:10px;z-index:3}
+#moduleView{position:fixed;inset:0 0 0 126px;z-index:10;background:#f5f7fa;display:none}
+#moduleView.show{display:block}
+#moduleBar{height:48px;background:#173e67;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px}
+#moduleBar button{border:0;background:#fff;color:#173e67;border-radius:8px;padding:7px 12px;font-weight:700}
+#moduleFrame{border:0;width:100%;height:calc(100% - 48px);background:#fff}
+#rfqModal{position:fixed;z-index:50;inset:0;background:#071a32a6;display:none;align-items:center;justify-content:center;padding:20px}
+#rfqModal.show{display:flex}.rfq-card{background:#fff;border-radius:16px;max-width:700px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}.rfq-card pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:12px;border-radius:9px;font-size:12px}
+@media(max-width:1050px){.hero{grid-template-columns:1fr}.hero-right{min-height:390px;clip-path:none}.hero-left{max-width:none}.portal-main{padding:20px}.quick-grid{max-width:none}}
+@media(max-width:700px){.side-nav{left:7px;width:62px;padding:8px 5px;border-radius:19px;gap:4px}.nav-item{font-size:8px;padding:6px 0}.nav-item .ni{width:36px;height:36px;font-size:18px}.nav-caption,.clock,.nav-tools,.lang{display:none}.portal-main{margin-left:72px;padding:10px}.hero{min-height:calc(100vh - 20px);border-radius:18px}.hero-left{padding:24px 18px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{font-size:10px;padding:7px}.hero-right{min-height:270px}.hero-tag{top:20px;right:20px}.hero-tag strong{font-size:28px}#moduleView{left:70px}#moduleBar{height:42px}}
+</style>
+</head>
+<body>
+<section id="loginShell">
+  <div class="login-card">
+    <div class="login-brand"><img src="assets/icon-192.png" alt="KTMEX"><div><strong>COMPRAS KTMEX</strong><small>Portal de gestión de compras</small></div></div>
+    <h1>Iniciar sesión</h1><p class="login-sub">Acceso independiente de Compras KTMEX.</p>
+    <div id="loginMsg" class="msg hidden"></div>
+    <form id="loginForm">
+      <div class="field"><label for="username">Usuario</label><input id="username" autocomplete="username" required></div>
+      <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" id="loginBtn" style="width:100%">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<section id="portal" class="hidden">
+  <aside class="side-nav">
+    <button class="nav-item active" data-nav="home"><span class="ni">⌂</span><span>Inicio</span></button>
+    <button class="nav-item" data-nav="rfq"><span class="ni">🛒</span><span>Cotización</span></button>
+    <button class="nav-item" data-nav="inbox"><span class="ni">▣</span><span>Bandeja</span></button>
+    <div class="nav-sep"></div>
+    <div class="lang"><button class="active" data-lang="es">ES</button><button data-lang="en">EN</button><button data-lang="ja">JA</button></div>
+    <div class="profile-dot" id="avatar">AD</div>
+    <div class="nav-caption" id="profileName">Administrador Compras KTMEX</div>
+    <div class="nav-tools"><button title="Ajustes">⚙</button><button title="Tema">☾</button><button title="Avisos">♧</button></div>
+    <div class="clock" id="clock">09:58 a.m.<small>17 dic</small></div>
+    <button class="nav-logout" id="logout"><span style="font-size:19px">⇥</span><span>Salir</span></button>
+    <span class="nav-caption">v9.21 rev 2</span>
+  </aside>
+
+  <main class="portal-main" id="homeView">
+    <section class="hero">
+      <div class="hero-left">
+        <div class="k-brand"><img src="assets/icon-192.png" alt="KTMEX"><div><strong>KTMEX</strong><small>Purchasing &amp; Sales</small></div></div>
+        <h2>Sistema de gestión <span>de compras</span></h2>
+        <p class="hero-copy">Solicita, cotiza, compara y aprueba las compras de KTMEX en un solo lugar: RFQ, Benchmark, Ringi, altas de proveedor y facturas.</p>
+        <div class="quick-grid">
+          <button class="quick" data-go="new"><span class="qico">🛒</span>+1K Solicitud de cotizaciones</button>
+          <button class="quick" data-go="inbox"><span class="qico">▣</span>Bandeja de entrada</button>
+          <button class="quick" data-go="rfq"><span class="qico">◇</span>Cotizaciones</button>
+          <button class="quick" data-go="rfq"><span class="qico">▤</span>+1K RFQ</button>
+          <button class="quick" data-go="budget"><span class="qico">▣</span>Órdenes de compra</button>
+          <button class="quick" data-go="mine"><span class="qico">$</span>Ahorros</button>
+          <button class="quick" data-go="bdash"><span class="qico">♙</span>Registro de proveedores</button>
+          <button class="quick" data-go="bdash"><span class="qico">★</span>Evaluación de proveedores</button>
+          <button class="quick" data-go="bdash"><span class="qico">▧</span>Reporte de compras y ventas</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-tag"><strong>Inicio</strong><small>FC management System V.0</small></div>
+        <svg class="poly" viewBox="0 0 700 700" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 700,0 700,700 220,700 350,500 180,310" fill="#1764c8"/><polygon points="0,0 360,0 180,310 0,430" fill="#55b2ff"/><polygon points="360,0 700,0 700,270 470,320 180,310" fill="#2879db"/><polygon points="180,310 470,320 700,520 700,700 220,700 350,500" fill="#0c3c91" opacity=".55"/></svg>
+        <div class="orbit o1">▤</div><div class="orbit o2">♧</div><div class="orbit o3">🛒</div><div class="orbit o4">▣</div>
+        <svg class="world" viewBox="0 0 800 360" aria-label="Red logística global">
+          <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bdeaff" stop-opacity=".85"/><stop offset="1" stop-color="#c3e8ff" stop-opacity=".18"/></linearGradient></defs>
+          <path d="M40 85 L400 12 L760 85 L760 290 L400 350 L40 260 Z" fill="#d9efff" fill-opacity=".13" stroke="#b9e6ff" stroke-width="3"/>
+          <path d="M40 85 L400 155 L760 85 M40 260 L400 350 L760 290 M400 12 L400 350 M220 48 L220 315 M580 48 L580 320" fill="none" stroke="#a9ddff" stroke-opacity=".55" stroke-width="2"/>
+          <g fill="url(#wg)" stroke="#d8f2ff" stroke-width="1.5">
+            <path d="M112 126l42-32 60 10 30 31-25 27-5 50-42 22-34-37-30-5z"/><path d="M270 190l35-20 31 18-8 45-26 35-26-33z"/><path d="M390 105l45-28 62 18 26 38-28 32-54-5-18 33-40-23z"/><path d="M490 225l45-25 68 18 34 39-38 29-67-12-30-25z"/><path d="M620 130l30-18 42 22-12 38-34 13-28-25z"/>
+          </g>
+          <g stroke="#ffd46b" stroke-width="3" fill="none" stroke-dasharray="7 7"><path d="M180 185 Q390 -15 630 235"/><path d="M180 185 Q300 300 520 245"/></g>
+          <g fill="#ffc24b" stroke="#fff" stroke-width="3"><circle cx="180" cy="185" r="10"/><circle cx="630" cy="235" r="10"/><circle cx="520" cy="245" r="8"/></g>
+        </svg>
+        <span class="pin-label pin-mx">MÉXICO</span><span class="pin-label pin-jp">JAPÓN</span>
+      </div>
+      <div class="home-footer">KTMEX · Sistema de gestión de compras · V2.0</div>
+    </section>
+  </main>
+  <section id="moduleView">
+    <div id="moduleBar"><span id="moduleTitle">Sistema de gestión de compras</span><button id="backHome">← Inicio</button></div>
+    <iframe id="moduleFrame" title="Módulo de Compras KTMEX"></iframe>
+  </section>
+</section>
+
+<div id="rfqModal"><div class="rfq-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="rfqTitle">RFQ</h2><button class="btn" id="rfqClose">Cerrar</button></div><p id="rfqMeta"></p><pre id="rfqData"></pre></div></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+ const API = (window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL) || 'https://script.google.com/macros/s/AKfycbzJsjenGh9c0Ag9knY9Oqndllxt-V7g4nzUnzE8jskIny2gk41TCDSrw4NrUrNCzpOfeQ/exec';
+ const $ = id => document.getElementById(id);
+ let TOKEN='', USER=null, FRAME_READY=false, PENDING_TAB='new', CURRENT_LANG='es';
+ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function api(action, payload={}) {
+   const res = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...payload})});
+   const raw = await res.text();
+   let j; try { j=JSON.parse(raw); } catch(e) { throw new Error('El servidor no devolvió JSON. Respuesta: '+raw.slice(0,160)); }
+   if(!j.ok) throw new Error(j.error||'Error de servidor');
+   return j.data;
+ }
+ function showMessage(text,isError=false){const n=$('loginMsg');n.textContent=text;n.className='msg'+(isError?' error':'');n.classList.remove('hidden');}
+ $('loginForm').addEventListener('submit',async ev=>{
+   ev.preventDefault(); const btn=$('loginBtn');btn.disabled=true;btn.textContent='Validando…';
+   try{
+     const d=await api('login',{username:$('username').value.trim(),password:$('password').value});
+     TOKEN=d.token;USER=d.user; $('loginShell').classList.add('hidden');$('portal').classList.remove('hidden');
+     $('profileName').textContent=USER.display_name||USER.username;
+     $('avatar').textContent=(USER.display_name||USER.username).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+     $('clock').innerHTML=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date())+'<small>'+new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short'}).format(new Date())+'</small>';
+   }catch(e){showMessage(e.message,true);}
+   finally{btn.disabled=false;btn.textContent='Entrar';}
+ });
+ async function logout(){try{await api('logout');}catch(e){}TOKEN='';USER=null;FRAME_READY=false;$('moduleFrame').src='';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden');}
+ $('logout').addEventListener('click',logout);
+ $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
+ function openModule(tab,title){
+   PENDING_TAB=tab; $('moduleTitle').textContent=title||'Sistema de gestión de compras';
+   $('homeView').style.display='none';$('moduleView').classList.add('show');
+   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===(tab==='new'?'rfq':tab)));
+   if(!$('moduleFrame').src) $('moduleFrame').src='compras-original.html';
+   else if(FRAME_READY) sendToFrame({tipo:'cmp-goto',tab:PENDING_TAB});
+ }
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.go,b.textContent.trim())));
+ document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+   if(b.dataset.nav==='home'){$('backHome').click();return;}
+   openModule(b.dataset.nav==='rfq'?'rfq':'inbox',b.textContent.trim());
+ }));
+ function sendToFrame(m){const f=$('moduleFrame');if(f.contentWindow)f.contentWindow.postMessage(Object.assign({app:'compras-host'},m),'*');}
+ async function syncRFQs(){try{const d=await api('getRFQs');sendToFrame({tipo:'cmp-list',ok:true,puedeCrear:!!d.puedeCrear,rfqs:d.rfqs||[]});}catch(e){sendToFrame({tipo:'cmp-list',ok:false,error:e.message});}}
+ async function handleFrameMessage(m){
+   if(m.tipo==='cmp-ready'){
+     FRAME_READY=true;
+     const rol=(USER.role_id==='BUYER'||USER.role_id==='APPROVER')?'compras':'ingeniero';
+     sendToFrame({tipo:'cmp-init',user:{nombre:USER.display_name||USER.username,username:USER.username,rol},sim:false,lang:CURRENT_LANG,tab:PENDING_TAB});
+     await syncRFQs();
+   } else if(m.tipo==='cmp-sync'){await syncRFQs();}
+   else if(m.tipo==='cmp-create'){
+     try{
+       const r=await api('rfqCrear');
+       sendToFrame({tipo:'cmp-linked',reqId:m.reqId,id:r.id,folio:r.folio});
+       if(m.resumen) await api('rfqNotaAgregar',{id:r.id,texto:String(m.resumen).slice(0,1000)});
+       showRFQ(r.id);
+     }catch(e){sendToFrame({tipo:'cmp-error',reqId:m.reqId,msg:e.message});}
+   } else if(m.tipo==='cmp-open'||m.tipo==='cmp-detail'){
+     if(!m.id)return;
+     try{
+       const r=await api('getRFQ',{id:m.id});
+       if(m.tipo==='cmp-detail')sendToFrame({tipo:'cmp-detail',reqId:m.reqId,estado:r.estado});
+       else showRFQ(m.id,r);
+     }catch(e){sendToFrame({tipo:'cmp-error',reqId:m.reqId,msg:e.message});}
+   } else if(m.tipo==='cmp-profile'){ /* perfiles reales vienen del directorio de Compras */ }
+   else if(m.tipo==='cmp-setlang'){CURRENT_LANG=m.lang||'es';}
+ }
+ window.addEventListener('message',e=>{
+   const f=$('moduleFrame');if(e.source!==f.contentWindow)return;
+   const m=e.data||{};if(m.app!=='compras')return;handleFrameMessage(m);
+ });
+ async function showRFQ(id,known){
+   try{const d=known||await api('getRFQ',{id});$('rfqTitle').textContent='RFQ '+(d.rfq?.folio||id);$('rfqMeta').textContent='Etapa: '+(d.rfq?.etapaEs||d.rfq?.etapa||'En proceso')+' · Estado: '+(d.rfq?.estado||'En proceso');$('rfqData').textContent=JSON.stringify({rfq:d.rfq,ctx:d.ctx,notas:d.notas,estado:d.estado},null,2);$('rfqModal').classList.add('show');}catch(e){showMessage(e.message,true);}
+ }
+ $('rfqClose').addEventListener('click',()=>$('rfqModal').classList.remove('show'));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{
+   CURRENT_LANG=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('active',x===b));
+   if(FRAME_READY)sendToFrame({tipo:'cmp-lang',lang:CURRENT_LANG});
+ }));
+ $('clock').title='Hora local';
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+})();
+</script>
+</body></html>
