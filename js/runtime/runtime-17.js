@@ -1,2 +1,0 @@
-
-(function(){ const st=document.createElement('style'); st.textContent='.kx-endd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.kx-endb{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;color:#0f172a}.kx-act{display:inline-block;margin:4px 0 2px;padding:4px 12px;border-radius:999px;background:#2F6FED;color:#fff;font:700 13px system-ui,sans-serif}.kx-endb:hover{background:#f1f5f9;border-color:#94a3b8}'; document.head.appendChild(st); })();
