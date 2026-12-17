@@ -56,8 +56,6 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
 #moduleBar{height:48px;background:#173e67;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:10px}
 #moduleBar button{border:0;background:#fff;color:#173e67;border-radius:8px;padding:7px 12px;font-weight:700}
 #moduleFrame{border:0;width:100%;height:calc(100% - 48px);background:#fff}
-#rfqModal{position:fixed;z-index:50;inset:0;background:#071a32a6;display:none;align-items:center;justify-content:center;padding:20px}
-#rfqModal.show{display:flex}.rfq-card{background:#fff;border-radius:16px;max-width:700px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}.rfq-card pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:12px;border-radius:9px;font-size:12px}
 @media(max-width:1050px){.hero{grid-template-columns:1fr}.hero-right{min-height:390px;clip-path:none}.hero-left{max-width:none}.portal-main{padding:20px}.quick-grid{max-width:none}}
 @media(max-width:700px){.side-nav{left:7px;width:62px;padding:8px 5px;border-radius:19px;gap:4px}.nav-item{font-size:8px;padding:6px 0}.nav-item .ni{width:36px;height:36px;font-size:18px}.nav-caption,.clock,.nav-tools,.lang{display:none}.portal-main{margin-left:72px;padding:10px}.hero{min-height:calc(100vh - 20px);border-radius:18px}.hero-left{padding:24px 18px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{font-size:10px;padding:7px}.hero-right{min-height:270px}.hero-tag{top:20px;right:20px}.hero-tag strong{font-size:28px}#moduleView{left:70px}#moduleBar{height:42px}}
 </style>
@@ -88,7 +86,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
     <div class="nav-tools"><button title="Ajustes">⚙</button><button title="Tema">☾</button><button title="Avisos">♧</button></div>
     <div class="clock" id="clock">09:58 a.m.<small>17 dic</small></div>
     <button class="nav-logout" id="logout"><span style="font-size:19px">⇥</span><span>Salir</span></button>
-    <span class="nav-caption">v9.21 rev 2</span>
+    <span class="nav-caption">V3.0</span>
   </aside>
 
   <main class="portal-main" id="homeView">
@@ -105,8 +103,11 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
           <button class="quick" data-go="po"><span class="qico">▣</span>Órdenes de compra</button>
           <button class="quick" data-go="sav"><span class="qico">$</span>Ahorros</button>
           <button class="quick" data-go="sup"><span class="qico">♙</span>Registro de proveedores</button>
-          <button class="quick" data-go="sup"><span class="qico">★</span>Evaluación de proveedores</button>
+          <button class="quick" data-go="sc"><span class="qico">★</span>Evaluación de proveedores</button>
           <button class="quick" data-go="rep"><span class="qico">▧</span>Reporte de compras y ventas</button>
+          <button class="quick" data-go="mine"><span class="qico">◎</span>Seguimiento de mis solicitudes</button>
+          <button class="quick" data-go="budget"><span class="qico">▥</span>Presupuesto por área</button>
+          <button class="quick" data-go="docs"><span class="qico">✓</span>Facturas y recepción</button>
         </div>
       </div>
       <div class="hero-right">
@@ -125,7 +126,7 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
         </svg>
         <span class="pin-label pin-mx">MÉXICO</span><span class="pin-label pin-jp">JAPÓN</span>
       </div>
-      <div class="home-footer">KTMEX · Sistema de gestión de compras · V2.0</div>
+      <div class="home-footer">KTMEX · Sistema de gestión de compras · V3.0</div>
     </section>
   </main>
   <section id="moduleView">
@@ -134,98 +135,97 @@ h1{font-size:24px;margin:0 0 6px}.login-sub{color:#718096;font-size:13px;margin:
   </section>
 </section>
 
-<div id="rfqModal"><div class="rfq-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="rfqTitle">RFQ</h2><button class="btn" id="rfqClose">Cerrar</button></div><p id="rfqMeta"></p><pre id="rfqData"></pre></div></div>
 
 <script src="config.js"></script>
 <script>
 (() => {
- const API = (window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL) || 'https://script.google.com/macros/s/AKfycbzJsjenGh9c0Ag9knY9Oqndllxt-V7g4nzUnzE8jskIny2gk41TCDSrw4NrUrNCzpOfeQ/exec';
+ /* KTMEX Compras V3.0 · Portal: sesión, navegación y puente seguro hacia Apps Script */
+ const API = window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL;
  const $ = id => document.getElementById(id);
  let TOKEN='', USER=null, FRAME_READY=false, PENDING_TAB='new', PENDING_SEC=null, CURRENT_LANG='es', CURRENT_MODULE='';
- const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const SESSION_KEY='ktmex-compras-session';
  async function api(action, payload={}) {
-   const res = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...payload})});
+   if(!API) throw new Error('Falta API_URL en config.js');
+   const res = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},payload,{action,token:TOKEN}))});
    const raw = await res.text();
    let j; try { j=JSON.parse(raw); } catch(e) { throw new Error('El servidor no devolvió JSON. Respuesta: '+raw.slice(0,160)); }
-   if(!j.ok) throw new Error(j.error||'Error de servidor');
+   if(!j.ok){ const msg=j.error||'Error de servidor'; if(/Sesi[oó]n (vencida|requerida|revocada)/i.test(msg)) expired(msg); throw new Error(msg); }
    return j.data;
  }
  function showMessage(text,isError=false){const n=$('loginMsg');n.textContent=text;n.className='msg'+(isError?' error':'');n.classList.remove('hidden');}
+ function enterPortal(){
+   $('loginShell').classList.add('hidden');$('portal').classList.remove('hidden');
+   const name=USER.display_name||USER.username;
+   $('profileName').textContent=name;
+   $('avatar').textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+   tick();
+ }
+ function tick(){ $('clock').innerHTML=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date())+'<small>'+new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short'}).format(new Date())+'</small>'; }
+ setInterval(tick,30000);
  $('loginForm').addEventListener('submit',async ev=>{
    ev.preventDefault(); const btn=$('loginBtn');btn.disabled=true;btn.textContent='Validando…';
    try{
      const d=await api('login',{username:$('username').value.trim(),password:$('password').value});
-     TOKEN=d.token;USER=d.user; $('loginShell').classList.add('hidden');$('portal').classList.remove('hidden');
-     $('profileName').textContent=USER.display_name||USER.username;
-     $('avatar').textContent=(USER.display_name||USER.username).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-     $('clock').innerHTML=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit'}).format(new Date())+'<small>'+new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short'}).format(new Date())+'</small>';
+     TOKEN=d.token;USER=d.user; $('password').value='';
+     try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify({t:TOKEN,u:USER})); }catch(e){}
+     enterPortal();
    }catch(e){showMessage(e.message,true);}
    finally{btn.disabled=false;btn.textContent='Entrar';}
  });
- async function logout(){try{await api('logout');}catch(e){}TOKEN='';USER=null;FRAME_READY=false;CURRENT_MODULE='';$('moduleFrame').src='';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden');}
+ function resetUI(){ TOKEN='';USER=null;FRAME_READY=false;CURRENT_MODULE=''; try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
+   $('moduleFrame').src='about:blank';$('moduleView').classList.remove('show');$('homeView').style.display='flex';$('portal').classList.add('hidden');$('loginShell').classList.remove('hidden'); }
+ function expired(msg){ if(!TOKEN) return; resetUI(); showMessage((msg||'Sesión vencida')+'. Inicie sesión de nuevo; los cambios pendientes se reintentarán al volver.',true); }
+ async function logout(){ try{ await api('logout'); }catch(e){} resetUI(); }
  $('logout').addEventListener('click',logout);
- $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';CURRENT_MODULE='';FRAME_READY=false;document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
+ $('backHome').addEventListener('click',()=>{$('moduleView').classList.remove('show');$('homeView').style.display='flex';CURRENT_MODULE='';FRAME_READY=false;$('moduleFrame').src='about:blank';document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav==='home'));});
  const MODULES={
    new:{file:'solicitudes.html',tab:'new'}, rfq:{file:'rfq.html',tab:'rfq'}, inbox:{file:'bandeja.html',tab:'inbox'},
    mine:{file:'ringi.html',tab:'mine'}, budget:{file:'presupuestos.html',tab:'budget'},
    benchmark:{file:'benchmark.html',tab:'bdash',sec:'rfq'}, sup:{file:'proveedores.html',tab:'bdash',sec:'sup'},
+   sc:{file:'evaluacion.html',tab:'bdash',sec:'sc'},
    po:{file:'ordenes.html',tab:'bdash',sec:'po'}, sav:{file:'ahorros.html',tab:'bdash',sec:'sav'},
-   docs:{file:'recepcion.html',tab:'bdash',sec:'docs'}, team:{file:'administracion.html',tab:'bdash',sec:'team'},
+   docs:{file:'recepcion.html',tab:'bdash',sec:'docs'}, team:{file:'administration.html',tab:'bdash',sec:'team'},
    rep:{file:'reportes.html',tab:'bdash',sec:'rep'}
  };
  function openModule(key,title){
    const mod=MODULES[key]||MODULES.rfq; PENDING_TAB=mod.tab; PENDING_SEC=mod.sec||null;
    $('moduleTitle').textContent=title||'Sistema de gestión de compras';
    $('homeView').style.display='none';$('moduleView').classList.add('show');
-   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===(key==='new'?'rfq':key==='inbox'?'inbox':key)));
+   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.nav===key));
    const target='windows/'+mod.file;
-   if(CURRENT_MODULE!==key || !$('moduleFrame').getAttribute('src')){CURRENT_MODULE=key;FRAME_READY=false;$('moduleFrame').src=target;}
+   if(CURRENT_MODULE!==key || !$('moduleFrame').getAttribute('src') || $('moduleFrame').getAttribute('src')==='about:blank'){CURRENT_MODULE=key;FRAME_READY=false;$('moduleFrame').src=target;}
    else if(FRAME_READY) sendToFrame({tipo:'cmp-goto',tab:PENDING_TAB,sec:PENDING_SEC});
  }
  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.go,b.textContent.trim())));
  document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
    if(b.dataset.nav==='home'){$('backHome').click();return;}
-   openModule(b.dataset.nav==='rfq'?'rfq':'inbox',b.textContent.trim());
+   openModule(b.dataset.nav,b.textContent.trim());
  }));
  function sendToFrame(m){const f=$('moduleFrame');if(f.contentWindow)f.contentWindow.postMessage(Object.assign({app:'compras-host'},m),'*');}
- async function syncRFQs(){try{const d=await api('getRFQs');sendToFrame({tipo:'cmp-list',ok:true,puedeCrear:!!d.puedeCrear,rfqs:d.rfqs||[]});}catch(e){sendToFrame({tipo:'cmp-list',ok:false,error:e.message});}}
  async function handleFrameMessage(m){
-   if(m.tipo==='cmp-ready'){
-     FRAME_READY=true;
+   if(!USER) return;
+   if(m.tipo==='cmp-boot'){
      const rol=(USER.role_id==='BUYER'||USER.role_id==='APPROVER')?'compras':'ingeniero';
      sendToFrame({tipo:'cmp-init',user:{nombre:USER.display_name||USER.username,username:USER.username,rol},sim:false,lang:CURRENT_LANG,tab:PENDING_TAB,sec:PENDING_SEC});
-     await syncRFQs();
-   } else if(m.tipo==='cmp-sync'){await syncRFQs();}
-   else if(m.tipo==='cmp-create'){
-     try{
-       const r=await api('rfqCrear');
-       sendToFrame({tipo:'cmp-linked',reqId:m.reqId,id:r.id,folio:r.folio});
-       if(m.resumen) await api('rfqNotaAgregar',{id:r.id,texto:String(m.resumen).slice(0,1000)});
-       showRFQ(r.id);
-     }catch(e){sendToFrame({tipo:'cmp-error',reqId:m.reqId,msg:e.message});}
-   } else if(m.tipo==='cmp-open'||m.tipo==='cmp-detail'){
-     if(!m.id)return;
-     try{
-       const r=await api('getRFQ',{id:m.id});
-       if(m.tipo==='cmp-detail')sendToFrame({tipo:'cmp-detail',reqId:m.reqId,estado:r.estado});
-       else showRFQ(m.id,r);
-     }catch(e){sendToFrame({tipo:'cmp-error',reqId:m.reqId,msg:e.message});}
-   } else if(m.tipo==='cmp-profile'){ /* perfiles reales vienen del directorio de Compras */ }
-   else if(m.tipo==='cmp-setlang'){CURRENT_LANG=m.lang||'es';}
+   } else if(m.tipo==='cmp-ready'){ FRAME_READY=true; }
+   else if(m.tipo==='cmp-api'){
+     const action=String(m.action||'');
+     if(action.indexOf('cmp')!==0){ sendToFrame({tipo:'cmp-api-res',rid:m.rid,ok:false,error:'Acción no permitida'}); return; }
+     try{ const data=await api(action,m.payload||{}); sendToFrame({tipo:'cmp-api-res',rid:m.rid,ok:true,data}); }
+     catch(e){ sendToFrame({tipo:'cmp-api-res',rid:m.rid,ok:false,error:e.message}); }
+   }
+   else if(m.tipo==='cmp-setlang'){ CURRENT_LANG=m.lang||'es'; document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('active',x.dataset.lang===CURRENT_LANG)); }
  }
  window.addEventListener('message',e=>{
    const f=$('moduleFrame');if(e.source!==f.contentWindow)return;
    const m=e.data||{};if(m.app!=='compras')return;handleFrameMessage(m);
  });
- async function showRFQ(id,known){
-   try{const d=known||await api('getRFQ',{id});$('rfqTitle').textContent='RFQ '+(d.rfq?.folio||id);$('rfqMeta').textContent='Etapa: '+(d.rfq?.etapaEs||d.rfq?.etapa||'En proceso')+' · Estado: '+(d.rfq?.estado||'En proceso');$('rfqData').textContent=JSON.stringify({rfq:d.rfq,ctx:d.ctx,notas:d.notas,estado:d.estado},null,2);$('rfqModal').classList.add('show');}catch(e){showMessage(e.message,true);}
- }
- $('rfqClose').addEventListener('click',()=>$('rfqModal').classList.remove('show'));
  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{
    CURRENT_LANG=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('active',x===b));
    if(FRAME_READY)sendToFrame({tipo:'cmp-lang',lang:CURRENT_LANG});
  }));
  $('clock').title='Hora local';
+ try{ const sv=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(sv&&sv.t&&sv.u){ TOKEN=sv.t; USER=sv.u; enterPortal(); } }catch(e){}
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
 })();
 </script>
