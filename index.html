@@ -28,7 +28,7 @@
 </section></main><div class="foot">KTMEX · Sistema independiente de Compras · V2.0</div>
 <script src="config.js"></script><script>
 const $=id=>document.getElementById(id);let TOKEN='',USER=null;const API=window.KTMEX_CONFIG.API_URL;
-async function call(action,p={}){if(!API||API.includes('https://script.google.com/macros/s/AKfycbzJsjenGh9c0Ag9knY9Oqndllxt-V7g4nzUnzE8jskIny2gk41TCDSrw4NrUrNCzpOfeQ/exec'))throw Error('Configura la URL /exec en config.js.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...p})});const j=await r.json();if(!j.ok)throw Error(j.error||'Error de servidor');return j.data;}
+async function call(action,p={}){if(!API||API.includes('PEGA_URL'))throw Error('Configura la URL /exec en config.js.');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...p})});const j=await r.json();if(!j.ok)throw Error(j.error||'Error de servidor');return j.data;}
 function notice(id,text,error=false){const e=$(id);e.textContent=text;e.classList.remove('hidden','error');if(error)e.classList.add('error');}
 function showLogin(){ $('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');$('who').textContent=''; }
 function showApp(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=USER.display_name||USER.username; }
