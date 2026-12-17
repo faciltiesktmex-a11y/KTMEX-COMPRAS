@@ -1,0 +1,1 @@
+window.KTMEX_CONFIG = { API_URL: 'PEGA_URL_APPS_SCRIPT_AQUI/exec' };
