@@ -1,4 +1,4 @@
-/* KTMEX Compras V4.0 · estilos propios del portal (ventanas de módulo, flujos, avisos y ajuste por dispositivo).
+/* KTMEX Compras V4.0 · estilos propios del portal (ventanas de módulo, Inicio, avisos y ajuste por dispositivo).
    El resto del diseño viene tal cual del ZIP bm154 (css/portal/01…12). */
 
 /* ---------- ventanas de módulo ---------- */
@@ -8,16 +8,16 @@
 .kt-winbar .kt-sp{flex:1}
 .kt-back{border:1px solid var(--kxt-bd,#D9E2EF);background:var(--kxt-surf2,#F8FAFC);color:var(--kxt-text,#0F2A4A);border-radius:999px;padding:7px 14px;font:600 .8rem 'DM Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .kt-back:hover{background:#EFF6FF;border-color:#BFDBFE}
-#view-compra,#view-flujos,#view-admin{min-height:100vh;background:var(--kxt-page,#F1F5F9)}
-#compras-frame,#flujos-frame,#aprob-frame{min-height:420px}
+#view-compra,#view-admin{min-height:100vh;background:var(--kxt-page,#F1F5F9)}
+#compras-frame{min-height:320px}
 
-/* ---------- flujos de aprobación ---------- */
-.kt-seg{display:inline-flex;gap:4px;background:#F1F5F9;border-radius:999px;padding:3px;flex-wrap:wrap}
-.kt-seg button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font:600 .78rem 'DM Sans',system-ui,sans-serif;color:#334155;cursor:pointer}
-.kt-seg button.on{background:#0F172A;color:#fff}
-.kt-flnote{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 18px}
-.kt-flnote:has(#fl-msg:empty):has(#fl-seed[style*="none"]){display:none}
-#fl-msg{font-size:.82rem;color:#475569;padding:10px 0}
+/* ---------- Inicio: la tarjeta crece con los mosaicos (antes medía 80 % del alto y cortaba los últimos) ---------- */
+@media (min-width:861px){
+  html body.kx-home #view-home.kxh{overflow-y:auto!important;overflow-x:hidden!important}
+  html body.kx-home #view-home.kxh>#kxh-hero{position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+    margin:max(24px,4vh) auto!important;height:auto!important;min-height:min(80vh,760px)!important}
+  html body.kx-home #kxh-hero .kxh-l{height:auto!important;min-height:min(80vh,760px);padding-bottom:84px!important}
+}
 
 /* ---------- avisos, mensajes y conexión ---------- */
 #notif-panel{position:fixed;z-index:9500;left:128px;bottom:90px;width:min(380px,92vw);background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.22);overflow:hidden}
@@ -31,8 +31,7 @@
 /* ---------- ajuste automático: computadora, iPad y celular ---------- */
 @media (min-width:760px){ body.kxd-pin:not(.kx-login) #notif-panel{left:132px} }
 @media (max-width:900px){
-  .kt-winbar{padding:8px 12px;gap:8px;flex-wrap:wrap}
-  .kt-winbar .kt-seg{order:3;width:100%;justify-content:center}
+  .kt-winbar{padding:8px 12px;gap:8px}
 }
 @media (max-width:759px){
   #notif-panel{left:50%;transform:translateX(-50%);bottom:84px}

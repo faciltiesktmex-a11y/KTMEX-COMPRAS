@@ -1507,13 +1507,13 @@ function simOwners(r){
 function inboxFor(p){
   const out = [];
   S.reqs.forEach(r => {
-    if(r.release?.status==='pending' && ownerOf(r,'relMgr')?.id===p.id) out.push({type:'release', r});
+    if(r.release?.status==='pending' && (signAll(p) || ownerOf(r,'relMgr')?.id===p.id)) out.push({type:'release', r});
     if(r.rfq && r.rfq.stage!=='done'){
       if(SIM && inPortalPhase(r)){ if(simOwners(r).some(o=>o && o.id===p.id)) out.push({type:'rfqgo', r}); }
       else if(!inPortalPhase(r)){ if(myRoles(r, p).length) out.push({type:'sign', r}); }
       else if(!SIM && !r.portal && ownerOf(r,'req')?.id===p.id) out.push({type:'rfqgo', r});
     }
-    if(!r.rfq && !r.d365Req && r.release?.status!=='pending' && r.release?.status!=='rejected' && p.roles.includes('pur')) out.push({type:'req', r});
+    if(!r.rfq && !r.d365Req && r.release?.status!=='pending' && r.release?.status!=='rejected' && (signAll(p) || p.roles.includes('pur'))) out.push({type:'req', r});
   });
   return out;
 }
@@ -1622,7 +1622,9 @@ function ownerOfBase(r, role){   /* V3.0: responsables por rol desde CMP_PERFILE
   return PROFILES.find(p=>(p.roles||[]).includes(role));
 }
 function ownerOf(r, role){ return ownersOf(r, role)[0]; }
-function myRoles(r, p=profile()){ return pendingRoles(r).filter(role => ownersOf(r, role).some(o=>o && o.id===p.id)); }
+const signAll = p => !!(p && p.admin && window.CMP && CMP.signAll && p.user===CMP.me.username);   /* V4.0.1 (pruebas): el ADMIN firma cualquier etapa */
+function myRoles(r, p=profile()){ if(signAll(p)) return pendingRoles(r);
+  return pendingRoles(r).filter(role => ownersOf(r, role).some(o=>o && o.id===p.id)); }
 function flEnsureAll(){ S.reqs.forEach(r=>{ if(r.rfq) Object.keys(FLCOL).forEach(ro=>ownersOf(r,ro)); }); }
 function stageSkipped(r, st){
   if(st.k==='ringi_purchase' && kxNoBuyRg(r)) return true;

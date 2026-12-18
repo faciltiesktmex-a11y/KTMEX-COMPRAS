@@ -132,14 +132,13 @@ const KTP = (function () {
   function reloginClose() { closeModal('modal-relogin'); const w = reloginWait; reloginWait = null; if (w) w.res(false); logout(); }
 
   /* ---------- vistas ---------- */
-  const VIEWS = ['login', 'home', 'compra', 'flujos', 'admin'];
+  const VIEWS = ['login', 'home', 'compra', 'admin'];
   function showView(v) {
     if (v !== 'login' && v !== 'home' && !SESSION) v = 'login';
     VIEWS.forEach(k => { const e = $('view-' + k); if (e) e.style.display = k === v ? 'block' : 'none'; });
     document.body.classList.toggle('kx-home', v === 'home');
     document.body.classList.toggle('kx-login', v === 'login');
     const lo = $('kxh-logout'); if (lo) lo.style.display = SESSION ? '' : 'none';
-    if (v !== 'compra') st.module = st.module && v === 'compra' ? st.module : st.module;
     window.scrollTo(0, 0); applyLanguage(); fire('view', v);
   }
   function kxGate(f) { if (!SESSION) { showView('login'); return; } f(); }
@@ -265,8 +264,12 @@ const KTP = (function () {
   });
 
   /* ---------- idioma ---------- */
+  /* Traducción del portal: cada texto guarda su original en español y el último valor que se puso;
+     si la página cambia el texto, ese nuevo texto pasa a ser el original. Así, volver a español
+     siempre restituye el texto original (antes se quedaba el japonés o el inglés). */
   const ORIG = new WeakMap();
   function uiText(s) { const k = String(s == null ? '' : s); if (LANG === 'en') return window.EN_EXTRA[k] || k; if (LANG === 'ja') return window.JA_DICT[k] || window.EN_EXTRA[k] || k; return k; }
+  function trLine(o) { const k = o.trim(); if (!k) return o; const t = uiText(k); return t === k ? o : o.replace(k, t); }
   function applyLanguage(root) {
     root = root || document.body; if (!root) return;
     document.documentElement.lang = LANG;
@@ -275,15 +278,20 @@ const KTP = (function () {
       return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
     const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
     nodes.forEach(n => {
-      let o = ORIG.get(n); if (o == null || (n.nodeValue.trim() !== uiTextOf(o.trim()) && n.nodeValue.trim() !== o.trim())) { o = n.nodeValue; ORIG.set(n, o); }
-      const k = o.trim(), t = uiTextOf(k); const nv = t === k ? o : o.replace(k, t); if (n.nodeValue !== nv) n.nodeValue = nv;
+      let rec = ORIG.get(n);
+      if (!rec || n.nodeValue !== rec.set) { rec = { o: n.nodeValue }; ORIG.set(n, rec); }
+      const nv = trLine(rec.o); if (n.nodeValue !== nv) n.nodeValue = nv; rec.set = nv;
     });
     root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
       if (el.closest('#kxd,[data-notr]')) return;
-      ['placeholder', 'title', 'aria-label'].forEach(a => { if (!el.hasAttribute(a)) return; const ka = 'data-es-' + a; if (!el.hasAttribute(ka)) el.setAttribute(ka, el.getAttribute(a)); const t = uiTextOf(el.getAttribute(ka)); if (el.getAttribute(a) !== t) el.setAttribute(a, t); });
+      ['placeholder', 'title', 'aria-label'].forEach(a => {
+        if (!el.hasAttribute(a)) return;
+        const ko = 'data-kt-o-' + a, ks = 'data-kt-s-' + a, cur = el.getAttribute(a);
+        if (!el.hasAttribute(ko) || cur !== el.getAttribute(ks)) el.setAttribute(ko, cur);
+        const t = trLine(el.getAttribute(ko)); if (cur !== t) el.setAttribute(a, t); el.setAttribute(ks, t);
+      });
     });
   }
-  function uiTextOf(k) { return uiText(k); }
   function setLanguage(l, fromFrame) {
     if (['es', 'en', 'ja'].indexOf(l) < 0) return;
     LANG = l; try { localStorage.setItem('ktmex_lang', l); } catch (e) {}
@@ -303,71 +311,10 @@ const KTP = (function () {
   function openModal(id) { const m = $(id); if (m) m.style.display = 'flex'; }
   function closeModal(id) { const m = $(id); if (m) m.style.display = 'none'; }
 
-  /* ---------- flujos de aprobación (consulta / editor / matriz de aprobación) ---------- */
-  const fl = { data: null, people: {}, canEdit: false, mode: 'cons', loaded: false };
-  function ktFlowOK_() { return !!SESSION; }
-  async function flujosLoad(force) {
-    if (fl.loaded && !force) return fl;
-    const d = await call('cmpFlujosGet', {});
-    fl.data = d.data; fl.people = d.people || {}; fl.canEdit = !!d.canEdit; fl.loaded = true; fl.at = d.at; fl.by = d.by;
-    return fl;
-  }
-  async function ktFlujosOpen_(mode) {
-    kxGate(async function () {
-      showView('flujos');
-      $('fl-msg').textContent = L3('Cargando flujos…', 'Loading flows…', 'フローを読み込み中…');
-      try { await flujosLoad(true); } catch (e) { $('fl-msg').textContent = e.message; return; }
-      const want = mode === 'edit' && fl.canEdit ? 'edit' : mode === 'matriz' ? 'matriz' : 'cons';
-      document.querySelectorAll('#fl-tabs [data-fm="edit"]').forEach(b => b.style.display = fl.canEdit ? '' : 'none');
-      $('fl-seed').style.display = !fl.data && fl.canEdit ? '' : 'none';
-      $('fl-msg').textContent = !fl.data ? (fl.canEdit ? L3('Aún no hay flujos guardados. Cargue los flujos del sistema anterior o créelos en el modo editor.', 'No flows saved yet. Load the previous system flows or create them in editor mode.', 'フローがまだありません。') : L3('La administración de Compras aún no ha cargado los flujos.', 'Purchasing administration has not loaded the flows yet.', 'フローはまだ登録されていません。')) : '';
-      flujosMode(want, true);
-    });
-  }
-  function flujosMode(m, reload) {
-    fl.mode = m;
-    document.querySelectorAll('#fl-tabs [data-fm]').forEach(b => b.classList.toggle('on', b.dataset.fm === m));
-    const ff = $('flujos-frame'), fa = $('aprob-frame');
-    ff.style.display = m === 'matriz' ? 'none' : 'block'; fa.style.display = m === 'matriz' ? 'block' : 'none';
-    if (m === 'matriz') { if (reload || !fa.getAttribute('src') || fa.getAttribute('src') === 'about:blank') fa.src = 'apps/aprobacion.html?v=4.0.0'; }
-    else {
-      if (reload || !ff.getAttribute('src') || ff.getAttribute('src') === 'about:blank') { ff.onload = () => { try { ff.contentWindow.__flujosMode(m); } catch (e) {} }; ff.src = 'apps/flujos.html?v=4.0.0'; }
-      else { try { ff.contentWindow.__flujosMode(m); } catch (e) {} }
-    }
-    measureFl();
-  }
-  function measureFl() { ['flujos-frame', 'aprob-frame'].forEach(id => { const f = $(id); if (!f || f.style.display === 'none') return; const top = f.getBoundingClientRect().top || 120; f.style.height = Math.max(320, window.innerHeight - top - 6 - bottomBar()) + 'px'; }); }
-  window.addEventListener('resize', measureFl);
-  /* las apps de flujos piden y guardan sus datos aquí */
-  function flujosData() { return fl.data ? JSON.parse(JSON.stringify(fl.data)) : { t: 0, deps: [] }; }
-  function ktFlSubmit_(data) {
-    if (!fl.canEdit) return L3('Solo lectura: no tiene permiso para guardar', 'Read only', '読み取り専用');
-    call('cmpFlujosSave', { data: data }).then(r => { fl.data = data; toast(L3('Flujos guardados · ', 'Flows saved · ', 'フローを保存 · ') + r.filas + L3(' solicitantes con cadena', ' requesters with a chain', '件'), 'ok'); })
-      .catch(e => toast(e.message, 'err'));
-    return L3('Guardando en el servidor…', 'Saving to the server…', 'サーバーに保存中…');
-  }
-  async function flujosSeed() {
-    const b = $('fl-seed'); b.disabled = true;
-    try { const r = await call('cmpFlujosSeed', {}); toast(L3('Flujos cargados · ', 'Flows loaded · ', 'フローを登録 · ') + r.filas, 'ok'); ktFlujosOpen_('edit'); }
-    catch (e) { toast(e.message, 'err'); } finally { b.disabled = false; }
-  }
-  /* datos para la Matriz de aprobación: personas por división calculadas de los flujos */
-  function aprobacionBase() {
-    const out = [], seenN = {}, P = fl.people || {};
-    const titleIdx = t => { const m = /^A([1-7])\b/.exec(t || ''); return m ? Number(m[1]) - 1 : -1; };
-    const approvers = new Set();
-    (fl.data ? fl.data.deps : []).forEach(d => (d.routes || []).forEach(r => (r.nodes || []).forEach(n => { if (n.k === 'ap' && titleIdx(n.title) >= 0) String(n.name || '').split('/').forEach(x => approvers.add(x.trim().toUpperCase())); })));
-    (fl.data ? fl.data.deps : []).forEach(d => (d.routes || []).forEach(r => {
-      const a = ['', '', '', '', '', '', '']; (r.nodes || []).forEach(n => { const i = titleIdx(n.title); if (i >= 0) a[i] = n.k === 'skip' || /^SKIP$/i.test(n.name) ? '' : n.name; });
-      (r.people || []).forEach(name => {
-        const k = String(name).toUpperCase(); if (seenN[k]) return; seenN[k] = 1;
-        const info = P[k] || P[name] || [], u = directory().find(x => String(x.name).toUpperCase() === k);
-        out.push({ n: k, p: approvers.has(k) ? 'AR' : 'RQ', pos: info[0] || (u && u.pos) || '', div: info[1] || d.n, d: info[2] || d.n, s: info[3] || r.n.replace(/^Ruta \d+ · /, ''), a: a.slice() });
-      });
-    }));
-    approvers.forEach(k => { if (seenN[k] || !k) return; seenN[k] = 1; const info = P[k] || []; out.unshift({ n: k, p: 'AP', pos: info[0] || '', div: info[1] || 'DIRECCIÓN', d: info[2] || 'DIRECCIÓN', s: info[3] || '-', a: [] }); });
-    return out;
-  }
+  /* ---------- flujos de aprobación (hoja CMP_FLUJOS) ---------- */
+  function ktFlowOK_() { return false; }      /* V4.0.1: sin ventana de flujos; se editan en la hoja CMP_FLUJOS */
+  function flowRows() { return (st.boot && st.boot.flows) || []; }
+  function hasFlows() { return !!(st.boot && st.boot.hasFlows); }
 
   /* ---------- administración ---------- */
   function ktAdminOpen_() { kxGate(function () { if (!canAdmin()) { toast(L3('Solo la administración.', 'Administration only.', '管理者のみ'), 'err'); return; } showView('admin'); if (window.KTAdmin) window.KTAdmin.open(); }); }
@@ -388,8 +335,8 @@ const KTP = (function () {
 
   return { call, api: call, login, logout, enter, saveSession, showView, kxGate, ktBuyGo_, closeModule, post, frameWin, me, roles, isAdmin, canAdmin,
     ktBuyerNow_, homeMode, directory, fotoDe_, paintRole, toggleNotif, markAllSeen, refreshAvisos, uiText, applyLanguage, setLanguage, toast, openModal, closeModal,
-    passwordModal, pwdCheck, submitPassword, reloginSend, reloginClose, ktFlowOK_, ktFlujosOpen_, flujosMode, flujosData, ktFlSubmit_, flujosSeed, flujosLoad,
-    aprobacionBase, ktAdminOpen_, on, fire, start, esc, L3, get flujos() { return fl; }, get boot() { return st.boot; } };
+    passwordModal, pwdCheck, submitPassword, reloginSend, reloginClose, ktFlowOK_, flowRows, hasFlows,
+    ktAdminOpen_, on, fire, start, esc, L3, get boot() { return st.boot; } };
 })();
 
 /* ---------- nombres globales que usan los componentes del ZIP ---------- */
@@ -407,9 +354,7 @@ function closeModal(id) { return KTP.closeModal(id); }
 function fotoDe_(n) { return KTP.fotoDe_(n); }
 function ktBuyGo_(t, s) { return KTP.ktBuyGo_(t, s); }
 function ktBuyerNow_() { return KTP.ktBuyerNow_(); }
-function ktFlujosOpen_(m) { return KTP.ktFlujosOpen_(m); }
 function ktFlowOK_() { return KTP.ktFlowOK_(); }
-function ktFlSubmit_(d) { return KTP.ktFlSubmit_(d); }
 function ktAdminOpen_() { return KTP.ktAdminOpen_(); }
 function comprasPost_(m) { return KTP.post(m); }
 /* kxCotSol y kxRfqGo los define cotizaciones-menores.js */

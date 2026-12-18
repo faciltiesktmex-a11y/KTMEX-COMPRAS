@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v4.0.0';
+  var ENGINE_VER = 'v4.0.1';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -183,7 +183,7 @@
   function buildIdentity(b) {
     CMP.directory = b.directory || [];
     CMP.byUser = {}; CMP.directory.forEach(function (u) { CMP.byUser[u.username] = u; });
-    CMP.me = b.me;
+    CMP.me = b.me; CMP.signAll = !!b.adminSignsAll;   /* V4.0.1: ADMIN firma todo (pruebas) */
     CMP.meId = 'u-' + b.me.username;
     CMP.profiles = CMP.directory.map(profileOf);
     /* Clave corta del comprador (la que usan reportes, turnos y tableros desde V2.3): maria.rosales → maria, atsushi.inagaki → inagaki */

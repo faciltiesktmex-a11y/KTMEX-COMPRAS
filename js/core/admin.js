@@ -1,5 +1,5 @@
 /* =====================================================================
-   KTMEX Compras V4.0 · Administración de usuarios (portal)
+   KTMEX Compras V4.0.1 · Administración de usuarios y solicitudes (portal)
    Agregar personal, privilegios, contraseñas temporales, fotos, bajas y bitácora.
    Disponible para el rol ADMIN y para la administración de Compras (padm).
    ===================================================================== */
@@ -69,7 +69,7 @@
     $('view-admin').appendChild(v);
     $('adminBack').onclick = function () { close(); showView('home'); };
     v.addEventListener('click', onClick);
-    v.addEventListener('input', function (e) { if (e.target.id === 'admQ') { ST.q = e.target.value; drawTable(); } });
+    v.addEventListener('input', function (e) { if (e.target.id === 'admQ') { ST.q = e.target.value; drawTable(); } if (e.target.id === 'admRQ') { ST.rq = e.target.value; drawReqs(); } });
   }
   function open() {
     mount();
@@ -85,18 +85,40 @@
   }
   function draw() {
     var d = ST.data;
+    if (ST.tab === 'reqs' && !d.isAdmin) ST.tab = 'users';
     var users = d.users;
     var counts = { activos: users.filter(function (u) { return u.active; }).length, pend: users.filter(function (u) { return u.active && u.must_change; }).length, baja: users.filter(function (u) { return !u.active; }).length, todos: users.length };
     var note = d.staffMissing ? '<div class="adm-note"><span>Faltan <b>' + d.staffMissing + '</b> personas del equipo de Compras de la versión anterior (con su foto y puesto).</span><button type="button" class="adm-btn" data-a="seed">Dar de alta al personal de Compras</button></div>' : '';
+    var flowNote = (window.KTP && KTP.canAdmin() && !KTP.hasFlows()) ? '<div class="adm-note"><span>La hoja <b>CMP_FLUJOS</b> está vacía: cargue los flujos de aprobación del sistema anterior (rutas por departamento). Después se editan directamente en la hoja.</span><button type="button" class="adm-btn" data-a="flows">Cargar flujos del sistema anterior</button></div>' : '';
+    var tab = function (k, t) { return '<button type="button" data-tab="' + k + '" class="' + (ST.tab === k ? 'on' : '') + '">' + t + '</button>'; };
+    var tools = ST.tab === 'users' ? '<input type="search" id="admQ" placeholder="Buscar nombre, usuario o puesto" value="' + E(ST.q) + '"><button type="button" class="adm-btn" data-a="new">+ Agregar usuario</button>'
+      : ST.tab === 'reqs' ? '<input type="search" id="admRQ" placeholder="Buscar folio, título o solicitante" value="' + E(ST.rq || '') + '"><button type="button" class="adm-btn sec" data-a="reloadReqs">Actualizar</button>'
+      : '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="admHideLog" ' + (ST.hideLogins ? 'checked' : '') + '> Ocultar ingresos</label><button type="button" class="adm-btn sec" data-a="reloadLog">Actualizar</button>';
     $('admBody').innerHTML =
-      '<div class="adm-top"><div class="adm-tabs"><button type="button" data-tab="users" class="' + (ST.tab === 'users' ? 'on' : '') + '">Usuarios</button><button type="button" data-tab="log" class="' + (ST.tab === 'log' ? 'on' : '') + '">Bitácora</button></div>' +
-      (ST.tab === 'users' ? '<input type="search" id="admQ" placeholder="Buscar nombre, usuario o puesto" value="' + E(ST.q) + '"><button type="button" class="adm-btn" data-a="new">+ Agregar usuario</button>' : '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="admHideLog" ' + (ST.hideLogins ? 'checked' : '') + '> Ocultar ingresos</label><button type="button" class="adm-btn sec" data-a="reloadLog">Actualizar</button>') +
-      '</div>' +
-      (ST.tab === 'users' ? note + '<div class="adm-f" style="margin-bottom:10px">' + [['activos', 'Activos'], ['pend', 'Pendientes de primer ingreso'], ['baja', 'Baja'], ['todos', 'Todos']].map(function (f) {
+      '<div class="adm-top"><div class="adm-tabs">' + tab('users', 'Usuarios') + (d.isAdmin ? tab('reqs', 'Solicitudes') : '') + tab('log', 'Bitácora') + '</div>' + tools + '</div>' +
+      (ST.tab === 'users' ? flowNote + note + '<div class="adm-f" style="margin-bottom:10px">' + [['activos', 'Activos'], ['pend', 'Pendientes de primer ingreso'], ['baja', 'Baja'], ['todos', 'Todos']].map(function (f) {
         return '<button type="button" data-f="' + f[0] + '" class="' + (ST.filter === f[0] ? 'on' : '') + '">' + f[1] + ' (' + counts[f[0]] + ')</button>';
-      }).join('') + '</div><div class="adm-card" id="admTable"></div>' : '<div class="adm-card" id="admLog"><div class="adm-empty">Cargando bitácora…</div></div>');
-    if (ST.tab === 'users') drawTable(); else loadLog();
+      }).join('') + '</div><div class="adm-card" id="admTable"></div>'
+      : ST.tab === 'reqs' ? '<div class="adm-note" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412"><span>Eliminar una solicitud la oculta para todos. Queda marcada como borrada en la hoja CMP_REGISTROS y en la Bitácora (se puede recuperar en Sheets).</span></div><div class="adm-card" id="admReqs"><div class="adm-empty">Cargando solicitudes…</div></div>'
+      : '<div class="adm-card" id="admLog"><div class="adm-empty">Cargando bitácora…</div></div>');
+    if (ST.tab === 'users') drawTable(); else if (ST.tab === 'reqs') loadReqs(); else loadLog();
     var hl = $('admHideLog'); if (hl) hl.onchange = function () { ST.hideLogins = hl.checked; drawLog(); };
+  }
+  /* ---------- solicitudes (solo el administrador del sistema) ---------- */
+  function loadReqs() {
+    api('cmpAdmReqList', {}).then(function (r) { ST.reqs = r.items || []; drawReqs(); })
+      .catch(function (e) { var el = $('admReqs'); if (el) el.innerHTML = '<div class="adm-empty">' + E(e.message) + '</div>'; });
+  }
+  function money(n, c) { if (n === '' || n == null || isNaN(n)) return '—'; return Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 }) + (c ? ' ' + c : ''); }
+  function drawReqs() {
+    var el = $('admReqs'); if (!el || !ST.reqs) return;
+    var q = norm(ST.rq || ''), list = ST.reqs.filter(function (r) { return !q || norm(r.folio + ' ' + r.titulo + ' ' + r.solicitante + ' ' + r.departamento + ' ' + r.etapa).indexOf(q) >= 0; });
+    if (!list.length) { el.innerHTML = '<div class="adm-empty">' + (ST.reqs.length ? 'Sin resultados.' : 'No hay solicitudes.') + '</div>'; return; }
+    el.innerHTML = '<table class="adm-t"><thead><tr><th>Folio</th><th>Título</th><th>Solicitante</th><th>Área</th><th>Etapa</th><th>Monto</th><th>Actualizado</th><th></th></tr></thead><tbody>' + list.map(function (r) {
+      return '<tr><td style="white-space:nowrap"><b>' + E(r.folio) + '</b></td><td>' + E(r.titulo || '—') + '</td><td>' + E(r.solicitante || r.creador) + '</td><td>' + E(r.departamento || '—') + '</td>' +
+        '<td><span class="adm-chip">' + E(r.etapa || '—') + '</span></td><td style="white-space:nowrap">' + money(r.monto, r.moneda) + '</td><td style="white-space:nowrap">' + fmt(r.actualizado) + '</td>' +
+        '<td><div class="adm-acts"><button type="button" class="warn" data-a="reqdel" data-id="' + E(r.id) + '">Eliminar</button></div></td></tr>';
+    }).join('') + '</tbody></table>';
   }
   function drawTable() {
     var d = ST.data, q = norm(ST.q);
@@ -228,6 +250,20 @@
     if (a === 'new') editor(null);
     else if (a === 'edit' && u) editor(u);
     else if (a === 'reloadLog') loadLog();
+    else if (a === 'reloadReqs') loadReqs();
+    else if (a === 'reqdel') {
+      var rq = (ST.reqs || []).filter(function (x) { return x.id === t.dataset.id; })[0]; if (!rq) return;
+      confirmBox('Eliminar solicitud', '¿Eliminar <b>' + E(rq.folio) + '</b> · ' + E(rq.titulo || '') + '? Dejará de verse para todos. Queda registrada como borrada en la hoja y en la Bitácora.', 'Eliminar', true).then(function (ok) {
+        if (!ok) return;
+        api('cmpAdmReqDel', { id: rq.id }).then(function () { if (window.KTP) KTP.toast('Solicitud ' + rq.folio + ' eliminada.', 'ok'); loadReqs(); }).catch(function (x) { alertBox(x.message); });
+      });
+    }
+    else if (a === 'flows') {
+      t.disabled = true; t.textContent = 'Cargando…';
+      api('cmpFlujosSeed', {}).then(function (r) {
+        if (window.KTP) { KTP.toast('Flujos cargados en CMP_FLUJOS · ' + r.filas + ' solicitantes', 'ok'); return api('cmpPortalBoot', {}).then(function (b) { var bt = KTP.boot; if (bt) { bt.flows = b.flows; bt.hasFlows = b.hasFlows; } }); }
+      }).then(function () { draw(); }).catch(function (x) { t.disabled = false; t.textContent = 'Cargar flujos del sistema anterior'; alertBox(x.message); });
+    }
     else if (a === 'reset' && u) confirmBox('Nueva contraseña temporal', 'Se generará una contraseña temporal para <b>' + E(u.name) + '</b>. Su contraseña actual deja de funcionar y tendrá que cambiarla al entrar.', 'Generar').then(function (ok) {
       if (!ok) return; api('cmpAdmReset', { username: u.username }).then(function (r) { showPasswords('Contraseña temporal', [{ name: u.name, username: u.username, temp: r.temp }]); load(); }).catch(function (x) { alertBox(x.message); });
     });

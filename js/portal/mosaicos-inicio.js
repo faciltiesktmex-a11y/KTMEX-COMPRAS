@@ -23,7 +23,6 @@ var IT=[['cart',['Solicitud de cotizaciones','Quotation requests','見積依頼'
 ['po',['Órdenes de compra','Purchase orders','発注書'],"ktBuyGo_('bdash','po')"],
 ['sav',['Ahorros','Savings','コスト削減'],"ktBuyGo_('bdash','sav')"],
 ['bud',['Presupuestos','Budgets','予算'],"ktBuyGo_('budget')"],
-['flow',['Flujos de aprobación','Approval flows','承認フロー'],"ktFlujosOpen_('cons')"],
 ['alta',['Registro de proveedores','Supplier registration','サプライヤー登録'],"ktBuyGo_('alta','inbox')"],
 ['sup',['Evaluación de proveedores','Supplier evaluation','サプライヤー評価'],"ktBuyGo_('bdash','sup')"],
 ['team',['Gestión de personal','Personnel management','人員管理'],"ktBuyGo_('bdash','roster')"],

@@ -33,7 +33,6 @@ var MODS=[
  {id:'dash',n:'Dashboard',tile:'dash'},
  {id:'rep',n:'Reporte de compras y ventas',tile:'rep'},
  {id:'ahorros',n:'Ahorros',tile:'sav'},
- {id:'flujos',n:'Flujos de aprobación',tile:'flow'},
  {id:'prov',n:'Registro de proveedores',tile:'alta'},
  {id:'eval',n:'Evaluación de proveedores',tile:'sup'},
  {id:'personal',n:'Gestión de personal',tile:'team'},

@@ -4,9 +4,10 @@
 function KXCS_DIR(){ try{ return KTP.directory(); }catch(e){ return []; } }
 function KXCS_KEY(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(Boolean); }
 function KXCS_MATCH(entry,u){ if(!entry||!u) return false; if(String(entry).toLowerCase()===u.username) return true; var a=KXCS_KEY(entry), b=KXCS_KEY(u.name); return a.length>=2&&a.every(function(w){return b.indexOf(w)>=0;}); }
-function KXCS_A3(name){ var f=(window.KTP&&KTP.flujos&&KTP.flujos.data)||null, out=''; if(!f) return '';
-  f.deps.forEach(function(d){ (d.routes||[]).forEach(function(r){ if(out) return; if(!(r.people||[]).some(function(p){ return KXCS_MATCH(p,{username:'',name:name}); })) return;
-    (r.nodes||[]).forEach(function(n){ if(/^A3\b/.test(n.title||'')&&n.k==='ap') out=String(n.name||'').split('/')[0].trim(); }); }); }); return out; }
+function KXCS_A3(name){   /* gerente del área (columna mgr / A3) de la fila de CMP_FLUJOS del solicitante */
+  var rows=(window.KTP&&KTP.flowRows())||[], me=KXCS_DIR().filter(function(x){ return KXCS_MATCH(name,x)||x.name===name; })[0]||{username:'',name:name,dept:''};
+  var f=rows.filter(function(r){ return r.req&&KXCS_MATCH(r.req,me); })[0]||rows.filter(function(r){ return !r.req&&r.dept===me.dept; })[0];
+  var v=f?String(f.mgr||''):''; return (!v||/^SKIP$/i.test(v)||v==='-')?'':v.split('/')[0].trim(); }
 function KXCS_USER(entry){ var d=KXCS_DIR(); for(var i=0;i<d.length;i++) if(KXCS_MATCH(entry,d[i])) return d[i]; return null; }
 function KXCS_ROUTE(u){ var D=KXCS_DIR(), mg=KXCS_USER(KXCS_A3(u.name));
   var isM=function(x){ return x.username!==u.id&&(x.roles||[]).some(function(r){return r==='relMgr'||r==='mgr';}); };

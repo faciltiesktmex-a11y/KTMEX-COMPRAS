@@ -6,10 +6,14 @@
   if(window.KXREL) return;
   /* Para publicar una actualización nueva: agregar un objeto AL INICIO de REL (el primero es la revisión vigente). */
   var REL=[
+   {v:'4.0.1',rev:1,date:'2026-12-18',title:['Ajustes de pruebas','Testing adjustments','テスト用の調整'],items:[
+     ['El administrador puede firmar cualquier etapa de cualquier departamento (pruebas) y eliminar solicitudes desde Administración.','The administrator can sign any stage of any department (testing) and delete requests from Administration.','管理者はすべての部門・段階で署名でき、管理画面から依頼を削除できます（テスト用）。'],
+     ['Administración en la barra lateral; el Inicio ya no corta los mosaicos.','Administration in the side bar; Home no longer cuts the tiles.','サイドバーに管理を追加。ホームのタイルが切れなくなりました。'],
+     ['El idioma vuelve correctamente a español.','Language switches back to Spanish correctly.','スペイン語に正しく戻ります。'],
+     ['Se quitó la ventana de Flujos de aprobación: los flujos se editan en la hoja CMP_FLUJOS.','Approval flows window removed: flows are edited in the CMP_FLUJOS sheet.','承認フロー画面を削除：CMP_FLUJOSシートで編集します。']]},
    {v:'4.0.0',rev:1,date:'2026-12-18',title:['Portal con el diseño del sistema anterior','Portal with the previous system design','旧システムのデザインのポータル'],items:[
      ['Inicio, barra lateral, temas, idiomas, novedades, comentarios, selector de fechas y vista por dispositivo del sistema anterior.','Home, side bar, themes, languages, news, comments, date picker and device view from the previous system.','旧システムのホーム、サイドバー、テーマ、言語、お知らせ、コメント、日付選択、デバイス表示。'],
-     ['Flujos de aprobación con modo editor: al guardar se actualiza la hoja CMP_FLUJOS y las firmas siguen esa ruta.','Approval flows with editor mode: saving updates CMP_FLUJOS and signatures follow that route.','承認フロー（編集モード）：保存するとCMP_FLUJOSが更新されます。'],
-     ['Matriz de aprobación y Matriz de accesos guardadas en el servidor para todos.','Approval matrix and access matrix saved on the server for everyone.','承認マトリクスとアクセス権マトリクスをサーバーに保存。'],
+     ['Matriz de accesos guardada en el servidor para todos.','Access matrix saved on the server for everyone.','アクセス権マトリクスをサーバーに保存。'],
      ['Solicitudes de cotización menores a 1K y comentarios compartidos entre personas.','Quotation requests under 1K and comments shared between people.','1K未満の見積依頼とコメントを共有。'],
      ['Campana con los pendientes de cada persona y ajuste automático para celular, iPad y computadora.','Bell with each person\'s pending items and automatic fit for phone, iPad and computer.','各自の保留中の通知、スマホ・iPad・PCへの自動調整。']]},
    {v:'3.1.0',rev:1,date:'2026-12-17',title:['Administración de usuarios','User administration','ユーザー管理'],items:[

@@ -1,14 +1,6 @@
 {
- "version": "4.0.0",
+ "version": "4.0.1",
  "archivos": [
-  {
-   "path": "apps/aprobacion.html",
-   "bytes": 50897
-  },
-  {
-   "path": "apps/flujos.html",
-   "bytes": 40118
-  },
   {
    "path": "assets/formatos-oficiales.b64",
    "bytes": 1145188
@@ -43,7 +35,7 @@
   },
   {
    "path": "css/portal-v4.css",
-   "bytes": 3182
+   "bytes": 3084
   },
   {
    "path": "css/portal/01-base.css",
@@ -95,15 +87,15 @@
   },
   {
    "path": "index.html",
-   "bytes": 148916
+   "bytes": 145658
   },
   {
    "path": "js/core/admin.js",
-   "bytes": 27066
+   "bytes": 31266
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 39334
+   "bytes": 39410
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -111,7 +103,7 @@
   },
   {
    "path": "js/motor/02-nucleo.js",
-   "bytes": 2144306
+   "bytes": 2144532
   },
   {
    "path": "js/motor/03-modulos.js",
@@ -163,7 +155,7 @@
   },
   {
    "path": "js/portal/barra-lateral.js",
-   "bytes": 18985
+   "bytes": 19410
   },
   {
    "path": "js/portal/comentarios.js",
@@ -171,7 +163,7 @@
   },
   {
    "path": "js/portal/cotizaciones-menores.js",
-   "bytes": 87938
+   "bytes": 88017
   },
   {
    "path": "js/portal/cursor.js",
@@ -187,19 +179,19 @@
   },
   {
    "path": "js/portal/matriz-accesos.js",
-   "bytes": 36801
+   "bytes": 36747
   },
   {
    "path": "js/portal/mosaicos-inicio.js",
-   "bytes": 5227
+   "bytes": 5132
   },
   {
    "path": "js/portal/novedades.js",
-   "bytes": 18522
+   "bytes": 19278
   },
   {
    "path": "js/portal/nucleo.js",
-   "bytes": 34795
+   "bytes": 29919
   },
   {
    "path": "js/portal/personalizar-ventana.js",
@@ -227,7 +219,7 @@
   },
   {
    "path": "service-worker.js",
-   "bytes": 2459
+   "bytes": 2413
   },
   {
    "path": "windows/administration.html",
