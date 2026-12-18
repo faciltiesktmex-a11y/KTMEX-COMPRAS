@@ -6,6 +6,9 @@
   if(window.KXREL) return;
   /* Para publicar una actualización nueva: agregar un objeto AL INICIO de REL (el primero es la revisión vigente). */
   var REL=[
+   {v:'4.0.2',rev:1,date:'2026-12-18',title:['Aprobación del gerente en solicitudes menores','Manager approval for small requests','少額申請のマネージャー承認'],items:[
+     ['Las solicitudes menores a 20,000 MXN las aprueba primero el gerente del área (CMP_FLUJOS) y después pasan a Compras. Bandeja › Solicitudes de cotización › Por aprobar.','Requests under 20,000 MXN are approved first by the area manager (CMP_FLUJOS) and then go to Purchasing. Inbox › Quotation requests › To approve.','2万MXN未満の申請はまずエリアマネージャーが承認し、その後購買へ。'],
+     ['El administrador ve en Recibido todo lo que puede firmar (también borradores de RFQ).','The administrator sees in Received everything they can sign (including RFQ drafts).','管理者は署名できるものをすべて受信に表示。']]},
    {v:'4.0.1',rev:1,date:'2026-12-18',title:['Ajustes de pruebas','Testing adjustments','テスト用の調整'],items:[
      ['El administrador puede firmar cualquier etapa de cualquier departamento (pruebas) y eliminar solicitudes desde Administración.','The administrator can sign any stage of any department (testing) and delete requests from Administration.','管理者はすべての部門・段階で署名でき、管理画面から依頼を削除できます（テスト用）。'],
      ['Administración en la barra lateral; el Inicio ya no corta los mosaicos.','Administration in the side bar; Home no longer cuts the tiles.','サイドバーに管理を追加。ホームのタイルが切れなくなりました。'],

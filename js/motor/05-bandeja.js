@@ -29,16 +29,18 @@
     };
   };
   const RECV_AUTH=['requester','purchasing','bm_staff','ringi_pic','ringi_purchase'];
-  const sets=me=>{ const D=sets0(me), all=isBuyer(me)?S.reqs.slice():S.reqs.slice(), mine=r=>{ try{ return !!r.rfq&&RECV_AUTH.indexOf(r.rfq.stage)<0&&r.rfq.stage!=='done'&&myRoles(r).length>0; }catch(e){ return false; } };
+  const signAll=me=>!!(me&&me.admin&&window.CMP&&CMP.signAll&&me.user===CMP.me.username);
+  const sets=me=>{ const D=sets0(me), all=isBuyer(me)?S.reqs.slice():S.reqs.slice(), sa=signAll(me), mine=r=>{ try{ return !!r.rfq&&(sa||RECV_AUTH.indexOf(r.rfq.stage)<0)&&r.rfq.stage!=='done'&&myRoles(r).length>0; }catch(e){ return false; } };   /* V4.0.2: el ADMIN (pruebas) ve en Recibido todo lo que puede firmar */
     const ph=r=>{ try{ return phaseOf(r); }catch(e){ return ''; } };
     D.q.recv=all.filter(mine); D.rfq.recv=all.filter(r=>mine(r)&&ph(r)==='rfq'); D.ringi.recv=all.filter(r=>mine(r)&&ph(r)==='ringi');
     if(!D.bm.recv) D.bm.recv=all.filter(r=>mine(r)&&ph(r)==='bm');
     try{ if(buyerNow(me)) D.q.recv=recvQ(); }catch(e){}
+    try{ D.q.apr=inboxFor(me).filter(x=>x.type==='release').map(x=>x.r); }catch(e){ D.q.apr=[]; }   /* V4.0.2: aprobaciones del gerente del área */
     return D; };
 
   /* ===== Comprador · Solicitudes de cotización -1K recibidas: departamento → lista → detalle + anexar cotizaciones ===== */
   const buyerNow=me=>{ try{ if(isBuyer(me)) return true; const P=window.parent; return !!(P&&P!==window&&P.ktBuyerNow_&&P.ktBuyerNow_()); }catch(e){ return false; } };
-  const recvQ=()=>S.reqs.filter(r=>!r.rfq&&!isRej(r));
+  const recvQ=()=>S.reqs.filter(r=>!r.rfq&&!isRej(r)&&!(r.release&&r.release.status==='pending'));   /* V4.0.2: a Compras llega después de la aprobación del gerente */
   const BQ={dept:null,id:null};
   const bqIsView=me=>!!(SEL&&SEL.c==='q'&&SEL.k==='recv'&&buyerNow(me));
   const deptNm=c=>{ try{ const d=DEPTS.find(x=>x.code===c); return d?d.name:(c||'—'); }catch(e){ return c||'—'; } };
@@ -83,7 +85,7 @@
     pulse:'<path d="M3 12h4l2-6 4 12 2-6h6"/>'
   };
   const COLS=[
-    {c:'q',n:1,color:'#2F6FED',title:['Quotation requests','Solicitudes de cotización','見積依頼'],rows:[['draft','pencil',['Drafts','Borradores','下書き']],['sent','send',['Sent','Enviadas','送信済']],['inv','receipt',['Invoices','Facturas','請求書']],['status','pulse',['Status','Estatus','状況']]]},
+    {c:'q',n:1,color:'#2F6FED',title:['Quotation requests','Solicitudes de cotización','見積依頼'],rows:[['apr','ok',['To approve','Por aprobar','承認待ち']],['draft','pencil',['Drafts','Borradores','下書き']],['sent','send',['Sent','Enviadas','送信済']],['inv','receipt',['Invoices','Facturas','請求書']],['status','pulse',['Status','Estatus','状況']]]},
     {c:'rfq',n:2,color:'#7C4DDB',title:['Request for Quotation (RFQ)','Request for Quotation (RFQ)','RFQ'],rows:[['draft','pencil',['Draft','Borrador','下書き']],['sent','send',['Sent','Enviado','送信済']],['appr','ok',['Approved','Aprobado','承認済']],['rej','no',['Rejected','Rechazado','却下']],['status','pulse',['Status','Estatus','状況']]]},
     {c:'bm',n:3,color:'#14A38B',title:['Benchmark','Benchmark','ベンチマーク'],rows:[['draft','pencil',['Draft','Borrador','下書き']],['sent','send',['Sent','Enviado','送信済']],['appr','ok',['Approved','Aprobado','承認済']],['status','pulse',['Status','Estatus','状況']]]},
     {c:'ringi',n:4,color:'#E8591A',title:['RINGI','RINGI','稟議'],rows:[['draft','pencil',['Draft','Borrador','下書き']],['sent','send',['Sent','Enviado','送信済']],['rej','no',['Rejected','Rechazado','却下']],['appr','ok',['Approved','Aprobado','承認済']],['status','pulse',['Status','Estatus','状況']]]}
@@ -195,6 +197,8 @@
     const title=L(col.title)+' · '+L(row[2]);
     if((SEL.k==='sent'||SEL.k==='rej')&&window.__apprNew&&PHASE[col.c]&&items.length) return window.__apprNew(me,items,col,title,{E:E,A:A,L:L,money:money,reqName:reqName,fdate:fdate,DOC_T:DOC_T},SEL.k);
     if(SEL.k==='status') return statusHTML(me,items,col,title);
+    if(SEL.k==='apr'){ const body=items.length?items.map(r=>{ try{ return releaseCard(r); }catch(e){ return ''; } }).join(''):`<div class="empty"><p>${E(A('Nothing to approve.','No hay solicitudes por aprobar.','承認待ちはありません。'))}</p></div>`;
+      return `<div class="card card-b" style="margin-top:14px"><div class="card-h"><div><h2>${E(title)}</h2><p class="sub">${items.length}</p></div></div>${body}</div>`; }
     if(SEL.k==='appr') return apprHTML(me,items,col,title);
     let body;
     if(!items.length) body=`<div class="empty"><p>${E(A('Nothing here yet.','Aquí aún no hay nada.','まだありません。'))}</p></div>`;

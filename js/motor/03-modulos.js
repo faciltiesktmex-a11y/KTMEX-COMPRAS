@@ -157,7 +157,9 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
       const es = out[cur.id] || []; if(!es.length) break; cur = by[es[0].b]; }
     return steps;
   }
-  window.ktAreaChain_ = function(name){ const r = routeOf(name); return r ? { dep: r.dep.n, route: r.route.n, steps: chain(r.route), procs: r.dep.procs || [] } : null; };
+  window.ktAreaChain_ = function(name){   /* V4.0.2: cadena del área desde CMP_FLUJOS (datos compartidos) */
+    try{ if(window.CMP && CMP.areaChain) return CMP.areaChain(name); }catch(e){}
+    const r = routeOf(name); return r ? { dep: r.dep.n, route: r.route.n, steps: chain(r.route), procs: r.dep.procs || [] } : null; };
   /* partida sugerida del área: la de mayor saldo disponible */
   function pickLine(dept){
     const ls = (typeof BY_DEPT === 'object' && BY_DEPT[dept]) || [];
@@ -1874,6 +1876,7 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   function stepNow(r){ const a=r.release.apv; return a.phase==='bud1'?a.vals[0]:(a.phase==='bud2'||a.phase==='adv')?a.vals[1]:a.steps[a.ci]; }
   function actors(r){ const s=stepNow(r); return s?ids(s.n):[]; }
   window.ktApvInit=function(r,c){
+    if(c&&c.rfq) return;   /* V4.0.2: las de RFQ (>20,000 MXN) siguen su propia cadena de firmas; esta aprobación es para las menores */
     const fac=isFac(r.requester), ch=chainFor(r.requester); if(!fac&&(!ch||!ch.steps.length)) return;
     const ok=c.status==='ok';
     if(fac){
@@ -1947,7 +1950,8 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   inboxFor=function(p){
     const base=_ib.apply(this,arguments), out=[];
     base.forEach(x=>{ const a=x.r&&x.r.release&&x.r.release.apv; if(a && x.r.release.status==='pending' && x.type!=='req') return; if(a && x.type==='release') return; out.push(x); });
-    S.reqs.forEach(r=>{ const a=r.release&&r.release.apv; if(a && r.release.status==='pending' && actors(r).includes(p.id)) out.unshift({type:'release', r}); });
+    const all=!!(p&&p.admin&&window.CMP&&CMP.signAll&&p.user===CMP.me.username);   /* V4.0.2: el ADMIN (pruebas) aprueba por cualquiera */
+    S.reqs.forEach(r=>{ const a=r.release&&r.release.apv; if(a && r.release.status==='pending' && (all || actors(r).includes(p.id))) out.unshift({type:'release', r}); });
     return out; };
   /* ---------- seguimiento del solicitante ---------- */
   const _rm=renderMine;

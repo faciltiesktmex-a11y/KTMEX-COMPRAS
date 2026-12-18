@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v4.0.1';
+  var ENGINE_VER = 'v4.0.2';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -225,6 +225,19 @@
     CMP.directory.forEach(function (u) { var N = String(u.name).toUpperCase(); ald.names.push(N); if (u.dept) ald.dept[N] = deptName(u.dept); });
     CMP.flowRows.forEach(function (f) { var up = function (v) { return v === 'SKIP' ? 'SKIP' : String(v || '').toUpperCase(); }; ald.mx[String(f.n).toUpperCase()] = [up(f.a[0]), up(f.a[1]), up(f.a[2]), '', up(f.a[4]), up(f.a[5]), '']; });
     window.CMP_BOOT = { meId: CMP.meId, profiles: CMP.profiles, buyers: CMP.buyers, ald: ald };
+    /* V4.0.2 · Aprobación de solicitudes menores a 20,000 MXN: la aprueba el gerente del área del solicitante
+       (columna mgr / A3 de CMP_FLUJOS; si está en SKIP o vacía, quien tenga «Libera solicitudes» en su departamento)
+       y después pasa a Compras. El motor de aprobación lo usa a través de ktAreaChain_ (03-modulos). */
+    CMP.areaChain = function (name) {
+      var k = norm(name), u = CMP.directory.filter(function (x) { return norm(x.name) === k; })[0]; if (!u) return null;
+      var f = rowFor(u.username, u.dept), mg = f ? cell(f.mgr) : '';
+      if (!mg || mg === 'SKIP') {
+        var rm = CMP.directory.filter(function (x) { return x.username !== u.username && x.dept === u.dept && (x.roles || []).indexOf('relMgr') >= 0; })[0];
+        mg = rm ? rm.name : '';
+      }
+      if (!mg) return null;
+      return { steps: [{ b: 'A3', n: mg, min: 0 }], procs: [], dep: u.dept || '', route: f ? String(f.dept || '') : '' };
+    };
   }
   /* Usuario que creó la solicitud (para su cadena de aprobación). */
   CMP.creatorOf = function (r) { if (!r) return ''; return (CMP.meta['req|' + r.id] || {}).by || (r.requester ? userOfName(r.requester) : '') || CMP.me.username; };

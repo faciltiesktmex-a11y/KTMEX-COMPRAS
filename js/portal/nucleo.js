@@ -169,7 +169,7 @@ const KTP = (function () {
       if (st.module === key && st.frameReady) return;
       st.module = key; st.frameReady = false; st.pendingInit = { tab: tab === 'new' ? 'new' : tab, sec: sec || null };
       $('compras-cargando').style.display = '';
-      f.src = 'compras-app.html?v=4.0.0&w=' + encodeURIComponent(key);
+      f.src = 'compras-app.html?v=4.0.2&w=' + encodeURIComponent(key);
       measure();
     });
   }
