@@ -19,7 +19,7 @@
         q:{ draft:[], sent:all, inv:[], status:all },
         rfq:{ draft:R.filter(r=>stg(r)==='purchasing'&&!isRej(r)), sent:R.filter(r=>ph(r)==='rfq'&&stg(r)!=='purchasing'&&!isRej(r)), appr:R.filter(r=>['bm','ringi','done'].indexOf(ph(r))>=0), rej:all.filter(isRej), status:R },
         bm:{ recv:R.filter(r=>{ try{ return BM_SENT.indexOf(stg(r))>=0&&myRoles(r).length>0; }catch(e){ return false; } }), draft:R.filter(r=>stg(r)==='bm_staff'), sent:R.filter(r=>BM_SENT.indexOf(stg(r))>=0||r.rfq.bmEnd), appr:R.filter(r=>['ringi','done'].indexOf(ph(r))>=0||!!r.rfq.bmEnd), status:R.filter(r=>['bm','ringi','done'].indexOf(ph(r))>=0) },
-        ringi:{ draft:R.filter(r=>stg(r)==='ringi_purchase'), sent:R.filter(r=>ph(r)==='ringi'&&stg(r)!=='ringi_purchase'), rej:all.filter(r=>r.rejected), appr:R.filter(r=>ph(r)==='done'), status:R.filter(r=>['ringi','done'].indexOf(ph(r))>=0) } }; }
+        ringi:{ draft:R.filter(r=>stg(r)==='ringi_purchase'||(signAll(me)&&r.rfq.bmEnd&&!r.rfq.ringiGo)), sent:R.filter(r=>ph(r)==='ringi'&&stg(r)!=='ringi_purchase'), rej:all.filter(r=>r.rejected), appr:R.filter(r=>ph(r)==='done'), status:R.filter(r=>['ringi','done'].indexOf(ph(r))>=0) } }; }
     const mine=S.reqs.filter(r=>r.requester===me.name), R=mine.filter(r=>r.rfq), ph=r=>phaseOf(r);
     return {
       q:{ draft:[], sent:mine, inv:[], status:mine },

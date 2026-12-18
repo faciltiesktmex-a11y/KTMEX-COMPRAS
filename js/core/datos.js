@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v4.0.2';
+  var ENGINE_VER = 'v4.0.3';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -29,6 +29,8 @@
   window.cmpPadm = function (p) { return !!(p && (((p.roles || []).indexOf('padm') >= 0) || p.admin)); };
   var CMP = window.CMP = { ver: ENGINE_VER, ready: false, docs: {}, docStr: {}, meta: {}, known: {}, rev: 0 };
   var HOSTED = window.parent !== window;
+  /* V4.0.3: el código del motor se descarga en paralelo mientras el servidor responde (antes, uno por uno al final). */
+  if (HOSTED) { try { ENGINE.forEach(function (n) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'js/motor/' + n + '.js?' + ENGINE_VER; (document.head || document.documentElement).appendChild(l); }); } catch (e) { } }
   var realLS = window.localStorage, realIDB = window.indexedDB;
 
   /* ---------------------------------------------------------------- */
@@ -65,6 +67,7 @@
     if (m.app !== 'compras-host') return;
     if (m.tipo === 'cmp-api-res') { var p = pend[m.rid]; if (p) { delete pend[m.rid]; if (m.ok) p.res(m.data); else p.rej(new Error(m.error || 'Error del servidor')); } }
     else if (m.tipo === 'cmp-init' && !initMsg) { if (probeSent) { initMsg = m; healOldPortal(); return; } initMsg = m; boot(); }
+    else if (m.tipo === 'cmp-goto' && CMP.ready) { setTimeout(pull, 0); }   /* V4.0.3: al cambiar de ventana se piden los cambios al servidor */
   });
 
   if (!HOSTED) {
@@ -173,8 +176,14 @@
   /* ---------------------------------------------------------------- */
   /* Perfiles, compradores y cadenas de aprobación desde Sheets        */
   /* ---------------------------------------------------------------- */
+  /* V4.0.3 (pruebas, CMP_ADMIN_FIRMA_TODO_ = true en Code.gs): el ADMIN actúa con todos los roles de Compras
+     (solicitante, Compras, comprador, Benchmark, especialista/ingeniero, gerente, gran gerente y Ringi).
+     Al apagar el interruptor en Code.gs vuelve a tener solo los roles de su perfil. */
+  var ALL_ROLES = ['req', 'pur', 'buy', 'padm', 'relMgr', 'bmStaff', 'bmSp', 'bmMgr', 'bmSr', 'rgAccFa', 'rgAccBudget', 'rgAccAmgr',
+    'rgTreasurer', 'rgPresident', 'sp1', 'sp2', 'mgr', 'rgAmgr', 'rgMgr', 'rgPurchase', 'rgSmgr', 'rgGm'];
   function profileOf(u) {
     var roles = (u.roles || []).slice();
+    if (u.admin && CMP.signAll && CMP.me && u.username === CMP.me.username) ALL_ROLES.forEach(function (r) { if (roles.indexOf(r) < 0) roles.push(r); });
     if (roles.indexOf('req') >= 0 && roles.indexOf('rgPic') < 0) roles.push('rgPic');
     var grp = roles.indexOf('padm') >= 0 ? 'padm' : roles.indexOf('buy') >= 0 ? 'buy' : roles.indexOf('pur') >= 0 ? 'pur' : roles.indexOf('req') >= 0 ? 'req' : 'flw';
     var pos = u.pos || (u.admin ? 'Administrador del sistema' : grp === 'req' ? 'Solicitante' : grp === 'flw' ? 'Aprobador' : 'Compras');
@@ -186,6 +195,8 @@
     CMP.me = b.me; CMP.signAll = !!b.adminSignsAll;   /* V4.0.1: ADMIN firma todo (pruebas) */
     CMP.meId = 'u-' + b.me.username;
     CMP.profiles = CMP.directory.map(profileOf);
+    /* el ADMIN de pruebas va al final: cuando se busca «quién tiene este rol» se prefiere a la persona real */
+    CMP.profiles.sort(function (a, b) { return (a.admin && a.roles.length >= ALL_ROLES.length ? 1 : 0) - (b.admin && b.roles.length >= ALL_ROLES.length ? 1 : 0); });
     /* Clave corta del comprador (la que usan reportes, turnos y tableros desde V2.3): maria.rosales → maria, atsushi.inagaki → inagaki */
     var V23 = ['maria', 'osvaldo', 'karina', 'oscar', 'grecia', 'daniel', 'jose', 'inagaki', 'lilian', 'pedro'];
     var buyerKey = function (un) { var parts = String(un || '').split('.'); for (var i = 0; i < parts.length; i++) if (V23.indexOf(parts[i]) >= 0) return parts[i]; return String(un || ''); };
@@ -475,8 +486,10 @@
     try { if (key === 'ktmex.alta.v1' && typeof AL === 'object') AL.db = null; } catch (e) { }
     try { if (key === 'ktmex.sc.v1' && typeof SC === 'object') SC.db = null; } catch (e) { }
   }
+  /* V4.0.3: mientras la ventana de Compras está cerrada (el usuario está en el inicio) el motor no consulta al servidor. */
+  function hiddenFrame() { try { var fe = window.frameElement; return !!fe && !fe.getClientRects().length; } catch (e) { return false; } }
   function pull() {
-    if (pulling || !CMP.ready) return;
+    if (pulling || !CMP.ready || hiddenFrame()) return;
     pulling = true;
     api('cmpPull', { since: CMP.rev }).then(function (r) {
       var items = (r && r.items) || [];
@@ -565,16 +578,14 @@
     if (!formsP) formsP = fetch('assets/formatos-oficiales.b64?' + ENGINE_VER).then(function (r) { if (!r.ok) throw new Error('formatos-oficiales'); return r.text(); }).catch(function (e) { formsP = null; throw e; });
     return formsP;
   };
-  function loadEngine() {
-    return ENGINE.reduce(function (p, name) {
-      return p.then(function () {
-        return new Promise(function (res, rej) {
-          var s = document.createElement('script'); s.src = 'js/motor/' + name + '.js?' + ENGINE_VER; s.async = false;
-          s.onload = function () { res(); }; s.onerror = function () { rej(new Error('No se pudo cargar ' + name + '.js')); };
-          document.body.appendChild(s);
-        });
+  function loadEngine() {   /* V4.0.3: se insertan todos a la vez; async=false conserva el orden de ejecución */
+    return Promise.all(ENGINE.map(function (name) {
+      return new Promise(function (res, rej) {
+        var s = document.createElement('script'); s.src = 'js/motor/' + name + '.js?' + ENGINE_VER; s.async = false;
+        s.onload = function () { res(); }; s.onerror = function () { rej(new Error('No se pudo cargar ' + name + '.js')); };
+        document.body.appendChild(s);
       });
-    }, Promise.resolve());
+    }));
   }
 
   /* ---------------------------------------------------------------- */

@@ -6,6 +6,10 @@
   if(window.KXREL) return;
   /* Para publicar una actualización nueva: agregar un objeto AL INICIO de REL (el primero es la revisión vigente). */
   var REL=[
+   {v:'4.0.3',rev:1,date:'2026-12-18',title:['Ventanas más rápidas','Faster windows','画面の高速化'],items:[
+     ['Compras se carga una sola vez al entrar; abrir o cambiar de ventana ya no recarga todo ni vuelve a descargar los datos.','Purchasing loads once at sign-in; opening or switching windows no longer reloads everything or downloads the data again.','購買はログイン時に一度だけ読み込み、画面の切り替えで再読み込みしません。'],
+     ['Al entrar con otro usuario ya no aparece por unos segundos la información del usuario anterior.','Signing in as another user no longer shows the previous user for a few seconds.','別のユーザーでログインしても前のユーザーの情報が表示されません。'],
+     ['El administrador de pruebas actúa como Compras, especialista/ingeniero, gerente y gran gerente.','The test administrator acts as Purchasing, specialist/engineer, manager and general manager.','テスト用管理者は購買・スペシャリスト・マネージャー・GMとして操作できます。']]},
    {v:'4.0.2',rev:1,date:'2026-12-18',title:['Aprobación del gerente en solicitudes menores','Manager approval for small requests','少額申請のマネージャー承認'],items:[
      ['Las solicitudes menores a 20,000 MXN las aprueba primero el gerente del área (CMP_FLUJOS) y después pasan a Compras. Bandeja › Solicitudes de cotización › Por aprobar.','Requests under 20,000 MXN are approved first by the area manager (CMP_FLUJOS) and then go to Purchasing. Inbox › Quotation requests › To approve.','2万MXN未満の申請はまずエリアマネージャーが承認し、その後購買へ。'],
      ['El administrador ve en Recibido todo lo que puede firmar (también borradores de RFQ).','The administrator sees in Received everything they can sign (including RFQ drafts).','管理者は署名できるものをすべて受信に表示。']]},

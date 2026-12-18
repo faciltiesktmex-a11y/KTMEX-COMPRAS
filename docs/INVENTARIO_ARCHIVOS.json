@@ -1,5 +1,5 @@
 {
- "version": "4.0.2",
+ "version": "4.0.3",
  "archivos": [
   {
    "path": "assets/formatos-oficiales.b64",
@@ -35,7 +35,7 @@
   },
   {
    "path": "css/portal-v4.css",
-   "bytes": 3084
+   "bytes": 3738
   },
   {
    "path": "css/portal/01-base.css",
@@ -95,7 +95,7 @@
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 40370
+   "bytes": 42180
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -103,7 +103,7 @@
   },
   {
    "path": "js/motor/02-nucleo.js",
-   "bytes": 2144532
+   "bytes": 2144887
   },
   {
    "path": "js/motor/03-modulos.js",
@@ -115,7 +115,7 @@
   },
   {
    "path": "js/motor/05-bandeja.js",
-   "bytes": 45854
+   "bytes": 45898
   },
   {
    "path": "js/motor/06-benchmark.js",
@@ -131,11 +131,11 @@
   },
   {
    "path": "js/motor/09-estilos-bandeja.js",
-   "bytes": 67015
+   "bytes": 67139
   },
   {
    "path": "js/motor/10-personalizacion.js",
-   "bytes": 24425
+   "bytes": 24613
   },
   {
    "path": "js/motor/11-visor.js",
@@ -187,11 +187,11 @@
   },
   {
    "path": "js/portal/novedades.js",
-   "bytes": 20146
+   "bytes": 21232
   },
   {
    "path": "js/portal/nucleo.js",
-   "bytes": 29919
+   "bytes": 33617
   },
   {
    "path": "js/portal/personalizar-ventana.js",
@@ -219,7 +219,7 @@
   },
   {
    "path": "service-worker.js",
-   "bytes": 2413
+   "bytes": 3001
   },
   {
    "path": "windows/administration.html",

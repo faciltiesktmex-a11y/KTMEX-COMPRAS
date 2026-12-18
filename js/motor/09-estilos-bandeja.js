@@ -137,7 +137,8 @@
  setInterval(function(){ try{
   if(typeof BD_SECS==='undefined') return;
   var blk=nr(), ix=BD_SECS.indexOf('roster');
-  if(blk&&ix>-1){ BD_SECS.splice(ix,1); removed=true; if(typeof BD!=='undefined'&&BD.only&&BD.only.indexOf('roster')>-1) BD.only=null; if(S.tab==='bdash'){ try{ render(); }catch(e){} } }
+  var onlyR=blk&&typeof BD!=='undefined'&&BD.only&&BD.only.indexOf('roster')>-1;   /* V4.0.3: también al volver a abrir la ventana con el motor ya cargado */
+  if(blk&&(ix>-1||onlyR)){ if(ix>-1){ BD_SECS.splice(ix,1); removed=true; } if(onlyR) BD.only=null; if(S.tab==='bdash'){ try{ render(); }catch(e){} } }
   else if(!blk&&removed&&ix<0){ BD_SECS.splice(Math.max(0,BD_SECS.indexOf('sc')),0,'roster'); removed=false; if(S.tab==='bdash'){ try{ render(); }catch(e){} } }
   if(blk){ document.querySelectorAll('#bd-s-roster,label:has(input[data-bsec="roster"])').forEach(function(e){ e.remove(); }); }
  }catch(e){} },500);

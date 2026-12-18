@@ -894,7 +894,7 @@ function renderRfqDemo(){
   const lastLog = q.log.at(-1);
   const relNote = r.release?.status==='pending' ? `<div class="note-banner">${ICON.warn.replace('<svg','<svg width="18" height="18"')}<p>${t('r.pendRel')}</p></div>` : '';
   let stageHtml;
-  if(done && q.bmEnd){ const L3=a=>a[LIDX[S.lang]]||a[1], mineReq=(()=>{ try{ return profile().name===r.requester; }catch(e){ return false; } })();
+  if(done && q.bmEnd){ const L3=a=>a[LIDX[S.lang]]||a[1], mineReq=(()=>{ try{ return profile().name===r.requester || signAll(profile()); }catch(e){ return false; } })();   /* V4.0.3: el ADMIN de pruebas también inicia el Ringi */
     stageHtml = `<div class="stage">${vHTML('v-ok','✓',L3(['End of process','Fin del proceso','プロセス終了']),L3(['The Benchmark was approved. Documents sent.','El Benchmark fue aprobado. Documentos enviados.','ベンチマークが承認されました。']))}
      ${window.__kxEndDocs?window.__kxEndDocs(r):''}
      <div class="lbl">${ph('rfq')}</div>${hankoStrip(r,'rfq')}<div class="lbl">${ph('bm')}</div>${hankoStrip(r,'bm')}${rfqSummary(q)}${bmSummary(q)}
@@ -1335,7 +1335,7 @@ function renderRingiStage(){
   const lastLog = q.log.at(-1);
   const relNote = r.release?.status==='pending' ? `<div class="note-banner">${ICON.warn}<p>${t('r.pendRel')}</p></div>` : '';
   let stageHtml;
-  if(done && q.bmEnd){ const L3=a=>a[LIDX[S.lang]]||a[1], mineReq=(()=>{ try{ return profile().name===r.requester; }catch(e){ return false; } })();
+  if(done && q.bmEnd){ const L3=a=>a[LIDX[S.lang]]||a[1], mineReq=(()=>{ try{ return profile().name===r.requester || signAll(profile()); }catch(e){ return false; } })();   /* V4.0.3: el ADMIN de pruebas también inicia el Ringi */
     stageHtml = `<div class="stage">${vHTML('v-ok','✓',L3(['End of process','Fin del proceso','プロセス終了']),L3(['The Benchmark was approved. Documents sent.','El Benchmark fue aprobado. Documentos enviados.','ベンチマークが承認されました。']))}
      ${window.__kxEndDocs?window.__kxEndDocs(r):''}
      <div class="lbl">${ph('rfq')}</div>${hankoStrip(r,'rfq')}<div class="lbl">${ph('bm')}</div>${hankoStrip(r,'bm')}${rfqSummary(q)}${bmSummary(q)}
@@ -1488,9 +1488,10 @@ window.addEventListener('message', e => {   /* V3.0: el portal solo cambia idiom
   if(!HOST || e.source!==window.parent) return;
   const m = e.data || {}; if(m.app!=='compras-host') return;
   if(m.tipo==='cmp-lang'){ S.lang = m.lang; save(); renderHeader(); render(); }
-  else if(m.tipo==='cmp-goto'){
-    if(m.tab==='bdash'){ S.tab='bdash'; BD.pend=m.sec||null; BD.only=m.sec?(m.sec==='rfq'?['rfq','docs']:[m.sec]):null; if(m.sec==='team') BD.scope='team'; save(); renderHeader(); render(); }
-    else if(TABS.includes(m.tab)){ S.tab = (m.tab==='new' && !profile().roles.includes('req')) ? 'inbox' : m.tab; save(); renderHeader(); render(); } }
+  else if(m.tipo==='cmp-goto'){   /* V4.0.3: el portal reutiliza el motor; cada ventana abre como recién cargada */
+    try{ const ov=document.getElementById('ov'); if(ov) ov.hidden=true; }catch(e){}
+    S.active=null; BD.pend=null; BD.only=null; delete BD.scope;
+    hostInit({tab:m.tab, sec:m.sec||null}); try{ window.scrollTo(0,0); const mn=document.getElementById('main'); if(mn) mn.scrollTop=0; }catch(e){} }
 });
 
 /* ---- Bandeja: el Ringi se firma aquí; el RFQ/Bench Mark, en el portal ---- */
@@ -1511,7 +1512,7 @@ function inboxFor(p){
     if(r.rfq && r.rfq.stage!=='done'){
       if(SIM && inPortalPhase(r)){ if(simOwners(r).some(o=>o && o.id===p.id)) out.push({type:'rfqgo', r}); }
       else if(!inPortalPhase(r)){ if(myRoles(r, p).length) out.push({type:'sign', r}); }
-      else if(!SIM && !r.portal && ownerOf(r,'req')?.id===p.id) out.push({type:'rfqgo', r});
+      else if(!SIM && !r.portal && (signAll(p) || ownerOf(r,'req')?.id===p.id)) out.push({type:'rfqgo', r});
     }
     if(!r.rfq && !r.d365Req && r.release?.status!=='pending' && r.release?.status!=='rejected' && (signAll(p) || p.roles.includes('pur'))) out.push({type:'req', r});
   });
@@ -1619,7 +1620,7 @@ function ownersOf(r, role){
 function ownerOfBase(r, role){   /* V3.0: responsables por rol desde CMP_PERFILES / CMP_FLUJOS */
   if(role==='req' || role==='rgPic'){ const by = window.CMP ? CMP.creatorOf(r) : ''; return PROFILES.find(p=>(by && p.user===by) || p.name===(r && r.requester)) || profile(); }
   if(role==='relMgr'){ const f = flowOf(r||{}), v = f ? f.a[2] : ''; if(v && v!=='SKIP') return flProfile(String(v).split('/')[0]); }
-  return PROFILES.find(p=>(p.roles||[]).includes(role));
+  return PROFILES.find(p=>!p.admin && (p.roles||[]).includes(role)) || PROFILES.find(p=>(p.roles||[]).includes(role));   /* V4.0.3: se prefiere a la persona real sobre el ADMIN de pruebas */
 }
 function ownerOf(r, role){ return ownersOf(r, role)[0]; }
 const signAll = p => !!(p && p.admin && window.CMP && CMP.signAll && p.user===CMP.me.username);   /* V4.0.1 (pruebas): el ADMIN firma cualquier etapa */

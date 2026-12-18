@@ -17,7 +17,7 @@ window.JA_DICT = window.JA_DICT || {};
 const KTP = (function () {
   const SESSION_KEY = 'ktmex.compras.session.v4';
   const API_URL = (window.KTMEX_CONFIG && window.KTMEX_CONFIG.API_URL) || '';
-  const st = { boot: null, avisos: [], module: null, frameReady: false, pendingInit: null, timers: [] };
+  const st = { boot: null, avisos: [], module: null, frameReady: false, frameUser: '', initSent: false, pendingInit: null, gotoAfter: null, preloadT: 0, timers: [] };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const L3 = (es, en, ja) => LANG === 'en' ? en : LANG === 'ja' ? (ja || en) : es;
@@ -63,12 +63,37 @@ const KTP = (function () {
     finally { if (b) b.disabled = false; }
   }
   async function logout() {
-    try { if (SESSION) await call('logout', {}); } catch (e) {}
-    SESSION = null; st.boot = null; st.avisos = []; saveSession(); closeModule(true);
-    document.body.classList.remove('kx-buyer', 'kx-admin');
+    const tk = SESSION;
+    SESSION = null; saveSession(); resetUser();
     showView('login');
+    if (tk) { try { await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token: tk.token }), cache: 'no-store' }); } catch (e) {} }
+  }
+  /* V4.0.3 · Al cerrar sesión (o antes de entrar con otro usuario) no queda nada del usuario anterior en pantalla:
+     nombre, foto, avisos, mosaicos y la ventana de Compras se borran, y el motor se descarta. */
+  function resetUser() {
+    clearTimers(); clearTimeout(st.preloadT);
+    st.boot = null; st.avisos = [];
+    destroyEngine();
+    window.KT_ACC_DATA = null; window.KT_NEWS = { aud: {}, notices: [] };
+    try { window.dispatchEvent(new Event('ktacc-data')); } catch (e) {}
+    const np = $('notif-panel'); if (np) np.style.display = 'none';
+    document.body.classList.remove('kx-buyer', 'kx-admin');
+    paintMe(); paintAvisos(); paintRole();
+    const kn = $('kd-nm'); if (kn) kn.textContent = '';
+    const ka = $('kd-av'); if (ka) { ka.innerHTML = ''; ka.__h = ''; }
+    fire('logout');
+  }
+  function cover(on, msg) {
+    let c = $('kt-entrando');
+    if (!on) { if (c) c.remove(); document.body.classList.remove('kx-entrando'); return; }
+    if (!c) { c = document.createElement('div'); c.id = 'kt-entrando'; document.body.appendChild(c); }
+    c.innerHTML = '<div class="kt-ent-box"><i class="fas fa-spinner fa-spin"></i><b>' + esc(msg || '') + '</b></div>';
+    document.body.classList.add('kx-entrando');
   }
   async function enter() {
+    resetUser();
+    paintMe();   /* nombre de quien entra mientras llega su perfil */
+    cover(true, L3('Cargando su espacio de trabajo…', 'Loading your workspace…', 'ワークスペースを読み込み中…'));
     showView('home');
     try {
       st.boot = await call('cmpPortalBoot', {});
@@ -78,9 +103,13 @@ const KTP = (function () {
       window.KT_NEWS = st.boot.novedades || { aud: {}, notices: [] };
       window.dispatchEvent(new Event('ktacc-data'));
     } catch (e) { toast(e.message, 'err'); }
+    if (!SESSION) { cover(false); return; }
     paintMe(); paintAvisos(); paintRole();
     clearTimers(); st.timers.push(setInterval(refreshAvisos, 60000));
     fire('session');
+    cover(false);
+    /* V4.0.3: el motor de Compras se precarga en segundo plano; al abrir una ventana ya está listo */
+    st.preloadT = setTimeout(preloadEngine, 1200);
   }
   function clearTimers() { st.timers.forEach(clearInterval); st.timers = []; }
   async function refreshAvisos() { if (!SESSION) return; try { st.avisos = (await call('cmpAvisos', {})).avisos || []; paintAvisos(); } catch (e) {} }
@@ -158,22 +187,42 @@ const KTP = (function () {
     'alta:inbox': { t: ['Registro de proveedores', 'Supplier registration', 'サプライヤー登録'] }
   };
   function modTitle(tab, sec) { const m = MODS[tab + (sec ? ':' + sec : '')] || MODS[tab]; return m ? L3(m.t[0], m.t[1], m.t[2]) : L3('Compras', 'Purchasing', '購買'); }
+  /* V4.0.3 · Un solo motor por sesión. Antes cada ventana recargaba el motor completo (≈4 MB de código) y volvía a pedir
+     todos los datos al servidor; ahora el motor se carga una vez (en segundo plano después de entrar) y las ventanas
+     solo cambian de pestaña dentro de él. Al cambiar de ventana pide al servidor únicamente lo que cambió. */
+  const ENGINE_URL = 'compras-app.html?v=4.0.3';
+  function loadEngine(want) {
+    const f = $('compras-frame'); if (!f || !SESSION) return;
+    st.frameUser = SESSION.user.username; st.frameReady = false; st.initSent = false; st.gotoAfter = null;
+    st.pendingInit = want || { tab: 'inbox', sec: null };
+    f.src = ENGINE_URL;
+  }
+  function destroyEngine() {
+    const f = $('compras-frame'); if (f && f.getAttribute('src') !== 'about:blank') f.src = 'about:blank';
+    st.module = null; st.frameReady = false; st.frameUser = ''; st.initSent = false; st.pendingInit = null; st.gotoAfter = null;
+    const c = $('compras-cargando'); if (c) c.style.display = '';
+  }
+  function engineFor() { return !!SESSION && st.frameUser === SESSION.user.username; }
+  function preloadEngine() { if (SESSION && !engineFor()) loadEngine(null); }
   function ktBuyGo_(tab, sec) {
     kxGate(function () {
+      clearTimeout(st.preloadT);
       window.__kxWant = { tab: tab, sec: sec || null, id: Date.now() };
       if (tab === 'new') window.__ktReqMode = sec === 'cot' ? 'cot' : 'rfq';
-      const key = tab + '|' + (sec || '');
+      const key = tab + '|' + (sec || ''), want = { tab: tab === 'new' ? 'new' : tab, sec: sec || null };
       $('compra-title').textContent = modTitle(tab, sec);
+      st.module = key;
       showView('compra');
-      const f = $('compras-frame');
-      if (st.module === key && st.frameReady) return;
-      st.module = key; st.frameReady = false; st.pendingInit = { tab: tab === 'new' ? 'new' : tab, sec: sec || null };
-      $('compras-cargando').style.display = '';
-      f.src = 'compras-app.html?v=4.0.2&w=' + encodeURIComponent(key);
       measure();
+      if (!engineFor()) { $('compras-cargando').style.display = ''; loadEngine(want); return; }
+      if (st.frameReady) { $('compras-cargando').style.display = 'none'; post(Object.assign({ tipo: 'cmp-goto' }, want)); setTimeout(measure, 60); return; }
+      /* el motor todavía está cargando: abre esta ventana en cuanto termine */
+      $('compras-cargando').style.display = '';
+      if (st.initSent) st.gotoAfter = want; else st.pendingInit = want;
     });
   }
-  function closeModule(silent) { const f = $('compras-frame'); if (f) f.src = 'about:blank'; st.module = null; st.frameReady = false; if (!silent) showView('home'); }
+  /* Regresar al inicio deja el motor cargado (abrir otra ventana es inmediato); closeModule(true) lo descarta. */
+  function closeModule(silent) { if (silent) destroyEngine(); else { st.module = null; showView('home'); } }
   function post(msg) { const f = $('compras-frame'); if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ app: 'compras-host' }, msg), '*'); }
   /* alto de la ventana: del encabezado hasta el borde inferior; en celular y iPad la barra lateral va abajo y se descuenta */
   function bottomBar() { const d = $('kxd'); if (!d) return 0; const r = d.getBoundingClientRect(); return (r.width > r.height && r.top > window.innerHeight / 2) ? Math.max(0, window.innerHeight - r.top + 4) : 0; }
@@ -182,11 +231,13 @@ const KTP = (function () {
   window.addEventListener('message', async function (e) {
     const f = $('compras-frame'); if (!f || e.source !== f.contentWindow) return;
     const m = e.data || {}; if (m.app !== 'compras' || !SESSION) return;
+    if (!engineFor()) return;
     if (m.tipo === 'cmp-boot') {
-      const p = st.pendingInit || { tab: 'inbox', sec: null };
+      const p = st.pendingInit || { tab: 'inbox', sec: null }; st.initSent = true;
       post({ tipo: 'cmp-init', user: { nombre: SESSION.user.nombre, username: SESSION.user.username, rol: SESSION.user.rol }, sim: false, lang: LANG, tab: p.tab, sec: p.sec });
     } else if (m.tipo === 'cmp-ready') {
       st.frameReady = true; $('compras-cargando').style.display = 'none'; measure(); setTimeout(measure, 400);
+      if (st.gotoAfter) { post(Object.assign({ tipo: 'cmp-goto' }, st.gotoAfter)); st.gotoAfter = null; }
     } else if (m.tipo === 'cmp-api') {
       const action = String(m.action || '');
       if (action.indexOf('cmp') !== 0 || action.indexOf('cmpAdm') === 0) { post({ tipo: 'cmp-api-res', rid: m.rid, ok: false, error: 'Acción no permitida' }); return; }
@@ -333,7 +384,7 @@ const KTP = (function () {
     applyLanguage();
   }
 
-  return { call, api: call, login, logout, enter, saveSession, showView, kxGate, ktBuyGo_, closeModule, post, frameWin, me, roles, isAdmin, canAdmin,
+  return { call, api: call, login, logout, enter, saveSession, showView, kxGate, ktBuyGo_, closeModule, preloadEngine, engineReady: () => engineFor() && st.frameReady, post, frameWin, me, roles, isAdmin, canAdmin,
     ktBuyerNow_, homeMode, directory, fotoDe_, paintRole, toggleNotif, markAllSeen, refreshAvisos, uiText, applyLanguage, setLanguage, toast, openModal, closeModal,
     passwordModal, pwdCheck, submitPassword, reloginSend, reloginClose, ktFlowOK_, flowRows, hasFlows,
     ktAdminOpen_, on, fire, start, esc, L3, get boot() { return st.boot; } };
@@ -432,6 +483,7 @@ const KTS = (function () {
     return new Blob([u], { type: r.mime || 'application/octet-stream' });
   }
   KTP.on('session', () => { refresh(); });
+  KTP.on('logout', () => { KEYS.forEach(k => st[k] = { v: 0, str: null, busy: false, again: null }); window.dispatchEvent(new Event('kts-change')); });   /* V4.0.3 */
   setInterval(refresh, 30000);
   return { get, set, refresh, filePut, fileGet, KEYS };
 })();
