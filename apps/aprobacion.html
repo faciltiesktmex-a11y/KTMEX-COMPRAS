@@ -1,0 +1,642 @@
+<!-- (c) 2026 Pedro Loya Rocha - KTMEX. Obra: Sistema de Compras KTMEX. ID: KTMEX-COMPRAS-PLR-2026. Todos los derechos de autoria reservados. -->
+<!doctype html><!-- Matriz de aprobación (ZIP bm154) · V4.0: vista de los flujos de aprobación del servidor -->
+<html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Matriz de Aprobación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: barra superior (idioma) > botones de división > flujo de la división > tabla de personas. */
+:root{
+  --bg:#f3f6f6; --surface:#ffffff; --ink:#15222a; --muted:#566a73; --line:#d6dfe1; --head:#e8eff0;
+  --accent:#0a6a6a; --accent-ink:#ffffff; --accent-soft:#d9eeee; --hl:#ffd75e; --hl-ink:#3a2c00;
+  --ar:#fbe7c8; --ar-ink:#6b4300; --ap:#d9eeee; --ap-ink:#064848; --rq:#e8eff0; --rq-ink:#3d515a;
+  --warn:#b4531a; --danger:#b3261e; --ok:#1d7a46;
+  color-scheme:light;
+  --f-display:"Space Grotesk","Noto Sans JP","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Noto Sans JP","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
+.top>div:first-child{min-width:0;flex:1 1 360px}
+h1{font-family:var(--f-display);font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:70ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);flex:none}
+.seg button{font:inherit;color:var(--muted);background:none;border:0;padding:7px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.tab:hover{border-color:var(--accent)}
+.tab strong{font-family:var(--f-display);font-size:14px;font-weight:600}
+.tab span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab[aria-pressed=true] span{color:inherit;opacity:.85}
+details.how{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 16px}
+details.how summary{cursor:pointer;font-weight:600}
+.legend{display:grid;gap:12px 28px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px}
+.legend h2{font-family:var(--f-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:var(--muted)}
+.legend ol{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:13px}
+.legend li{display:flex;gap:8px;align-items:baseline}
+.lv{font-family:var(--f-display);font-weight:600;color:var(--accent);min-width:24px}
+.legend p{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls input[type=search]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;flex:1 1 240px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ap-ink)}
+.status{font-size:12px;color:var(--muted)}
+.status.ok{color:var(--ok)}.status.bad{color:var(--warn)}
+.dhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.dhead h2{font-family:var(--f-display);font-size:22px;margin:0}
+.dhead .cnt{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.panel.bare{padding:0;border:0;background:none;gap:8px}
+.panel h3{font-family:var(--f-display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.panel .hint{margin:-8px 0 0;color:var(--muted);font-size:13px}
+.lane{display:flex;flex-direction:column;gap:6px}
+.lane-h{font-weight:600;font-size:13px}
+.lane-h span{font-weight:400;color:var(--muted);margin-left:8px}
+.route{display:flex;flex-wrap:wrap;gap:8px 4px;align-items:stretch}
+.step{display:inline-flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;padding:4px 9px;background:var(--bg);min-width:0;max-width:100%}
+.step.origin{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step.origin .l{color:inherit;opacity:.75}
+.step.off{border-style:dashed;background:transparent;color:var(--muted)}
+.step .l{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.step.off .l{color:var(--muted)}
+.arrow{color:var(--muted);align-self:center}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1280px;font-size:13px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+thead th{background:var(--head);font-weight:600;font-size:12px;vertical-align:bottom;white-space:nowrap}
+thead th small{display:block;font-weight:400;color:var(--muted);white-space:normal;min-width:110px}
+thead th .lv{display:block}
+td.who,th.who{position:sticky;left:0;z-index:1;background:var(--surface);min-width:230px;box-shadow:1px 0 0 var(--line)}
+thead th.who{background:var(--head)}
+.who strong{display:block;font-weight:600}
+.who .pos{color:var(--muted);font-size:12px}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-top:3px}
+.b-AP{background:var(--ap);color:var(--ap-ink)}.b-AR{background:var(--ar);color:var(--ar-ink)}.b-RQ{background:var(--rq);color:var(--rq-ink)}
+.mod{font-size:11px;font-weight:400;color:var(--warn);margin-left:6px}
+.areas{color:var(--muted);font-size:12px}
+.ap-cell{min-width:118px}
+.nm{display:block;border-radius:3px;padding:0 3px;margin:0 -3px;cursor:pointer}
+.nm+.nm{margin-top:2px}
+.nm:hover{background:var(--accent-soft)}
+.nm.hl{background:var(--hl);color:var(--hl-ink)}
+.nm.odd{color:var(--warn)}
+.alt{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0}
+.skip{color:var(--muted);opacity:.6}
+.none{color:var(--muted);font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;white-space:nowrap}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:8px}
+.notes{color:var(--muted);font-size:12px;margin:0}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,28,34,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.modal form{background:var(--surface);color:var(--ink);border-radius:10px;border:1px solid var(--line);width:100%;max-width:640px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.modal h2{font-family:var(--f-display);font-size:19px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.grid input,.grid select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%}
+.grid .wide{grid-column:1/-1}
+.modal fieldset{border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;min-width:0}
+.modal legend{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 6px}
+.modal .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.mfoot .err{margin-right:auto;color:var(--danger);font-size:13px}
+@media (max-width:600px){h1{font-size:23px}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="t-title"></h1>
+      <p class="sub" id="t-sub"></p>
+    </div>
+    <div class="seg" role="group" id="langseg">
+      <button type="button" data-l="es">Español</button>
+      <button type="button" data-l="en">English</button>
+      <button type="button" data-l="ja" lang="ja">日本語</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <details class="how" id="how"></details>
+
+  <div class="controls">
+    <input type="search" id="q">
+    <div class="seg" role="group">
+      <button type="button" id="vm"></button>
+      <button type="button" id="vr"></button>
+    </div>
+    <button type="button" class="btn" id="edit" aria-pressed="false" hidden></button>
+    <button type="button" class="btn primary" id="add" hidden></button>
+    <button type="button" class="btn" id="restore" hidden></button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+
+  <div id="out"></div>
+  <p class="notes" id="notes"></p>
+</div>
+<div id="modal"></div>
+
+<script>
+const BASE = (function(){ try{ return window.parent.KTP.aprobacionBase(); }catch(e){ return []; } })();   /* V4.0: calculada de los flujos guardados en el servidor */
+BASE.forEach((r, i) => { r.id = "r" + i; });
+
+/* ---------- Traducciones ---------- */
+const UI = {
+ title:["Matriz de Aprobación","Approval Matrix","承認マトリクス"],
+ sub:["Quién aprueba las solicitudes de cada persona, nivel por nivel. Elige una división para ver su flujo por separado.","Who approves each person's requests, level by level. Pick a division to see its flow on its own.","各担当者の申請を誰が承認するかをレベル別に示します。部門を選ぶと、その部門のフローだけを表示します。"],
+ how:["Cómo leer la matriz","How to read the matrix","見方"],
+ lvT:["Niveles de aprobación","Approval levels","承認レベル"],
+ profT:["Perfiles","Profiles","区分"],
+ notesT:["Notas","Notes","補足"],
+ pRQ:["solo genera solicitudes.","only submits requests.","申請のみ行います。"],
+ pAR:["aprueba a su equipo y también solicita.","approves their team and also submits requests.","チームを承認し、自身も申請します。"],
+ pAP:["solo aprueba, no tiene flujo propio.","only approves and has no flow of their own.","承認のみで、自身のフローはありません。"],
+ n1:["Varios nombres separados por \"/\" significan que cualquiera de ellos puede aprobar en ese nivel.","Names separated by \"/\" mean any one of them can approve at that level.","「/」で区切られた名前は、そのうちの誰か一人が承認できることを示します。"],
+ n2:["Toca un nombre para resaltar todos los lugares donde aparece.","Tap a name to highlight everywhere it appears.","名前をタップすると、同じ名前の箇所がすべて強調されます。"],
+ n3:["Nota del original, entre los aprobadores 5 y 6: \"Only > 1000 usd\".","Note from the original, between approvers 5 and 6: \"Only > 1000 usd\".","原本の注記(承認者5と6の間):「Only > 1000 usd」。"],
+ people:["personas","people","名"],
+ reqs:["solicitantes","requesters","申請者"],
+ apprs:["aprobadores","approvers","承認者"],
+ search:["Buscar persona, puesto, sub área o aprobador","Search person, position, sub area or approver","氏名・役職・サブエリア・承認者で検索"],
+ matrix:["Matriz","Matrix","マトリクス"],
+ route:["Ruta","Route","ルート"],
+ edit:["Editar","Edit","編集"],
+ editOn:["Editando","Editing","編集中"],
+ add:["Agregar persona","Add person","担当者を追加"],
+ restore:["Restaurar eliminados","Restore deleted","削除を元に戻す"],
+ flowT:["Flujo de la división","Division flow","部門のフロー"],
+ flowH:["Cada paso es un nivel de aprobación. Los niveles punteados se omiten.","Each step is an approval level. Dashed levels are skipped.","各ステップは承認レベルです。点線のレベルはスキップされます。"],
+ origin:["Solicitud","Request","申請"],
+ offL:["Omite","Skipped","スキップ"],
+ anyOf:["Cualquiera de","Any of","いずれか"],
+ noFlow:["Aprobador sin flujo propio: no solicita aprobación a otros niveles.","Approver with no flow of their own: does not request approval from other levels.","自身のフローを持たない承認者です。他のレベルへの承認依頼はありません。"],
+ mgmt:["Aprobadores finales. Aparecen en los niveles A3 a A7 de los flujos de las demás divisiones.","Final approvers. They appear in levels A3 to A7 of the other divisions' flows.","最終承認者です。他の部門のフローではA3〜A7に登場します。"],
+ who:["Persona","Person","担当者"],
+ approver:["Aprobador","Approver","承認者"],
+ subA:["Sub área","Sub area","サブエリア"],
+ areas:["Áreas a cargo","Areas in charge","担当エリア"],
+ routeCol:["Ruta de aprobación, en orden","Approval route, in order","承認ルート(順番)"],
+ acts:["Acciones","Actions","操作"],
+ rowEdit:["Editar","Edit","編集"],
+ rowDel:["Eliminar","Delete","削除"],
+ rowConf:["Confirmar","Confirm","確認"],
+ rowReset:["Restablecer","Reset","元に戻す"],
+ cancel:["Cancelar","Cancel","キャンセル"],
+ save:["Guardar","Save","保存"],
+ modified:["editado","edited","編集済み"],
+ isNew:["nuevo","new","新規"],
+ empty:["Ningún registro coincide con la búsqueda.","No records match the search.","検索に一致する項目がありません。"],
+ rec:["registro","record","件"],
+ recs:["registros","records","件"],
+ odd:["Dato anómalo","Anomalous data","異常なデータ"],
+ oddTip:["Dato anómalo en el documento original","Anomalous data in the original document","原本にある異常なデータ"],
+ oddNote:["En el documento original, el nivel A2 de {n} contiene \"{v}\" en lugar de un nombre o de \"SKIP\". Puedes corregirlo en modo edición.","In the original document, level A2 for {n} contains \"{v}\" instead of a name or \"SKIP\". You can fix it in edit mode.","原本では、{n}のA2に名前または「SKIP」ではなく「{v}」が入っています。編集モードで修正できます。"],
+ hl:["Resaltar apariciones","Highlight occurrences","同じ名前を強調"],
+ sLoad:["Conectando con los datos compartidos…","Connecting to shared data…","共有データに接続中…"],
+ sLive:["Los cambios se guardan y se comparten.","Changes are saved and shared.","変更は保存され共有されます。"],
+ sRO:["Solo lectura.","Read-only.","閲覧のみ。"],
+ sSlow:["Sin respuesta de los datos compartidos. Mostrando la versión publicada.","Shared data is not responding. Showing the published version.","共有データから応答がありません。公開版を表示しています。"],
+ sErr:["No se pudo leer los datos compartidos. Mostrando la versión publicada.","Could not read shared data. Showing the published version.","共有データを読み込めませんでした。公開版を表示しています。"],
+ saveErr:["No se pudo guardar. Es posible que tu acceso sea solo de lectura.","Could not save. Your access may be read-only.","保存できませんでした。閲覧のみの権限の可能性があります。"],
+ fNew:["Agregar persona","Add person","担当者を追加"],
+ fEdit:["Editar persona","Edit person","担当者を編集"],
+ fName:["Nombre (apellidos primero)","Name (surnames first)","氏名(姓を先に)"],
+ fProf:["Perfil","Profile","区分"],
+ fPos:["Puesto","Position","役職"],
+ fDept:["Departamento","Department","部署"],
+ fSub:["Sub área","Sub area","サブエリア"],
+ fAreas:["Áreas a cargo","Areas in charge","担当エリア"],
+ fAppr:["Aprobadores por nivel","Approvers by level","レベル別の承認者"],
+ fHint:["Deja vacío un nivel para omitirlo. Separa con \"/\" si cualquiera de varias personas puede aprobar.","Leave a level empty to skip it. Separate with \"/\" when any of several people can approve.","空欄にするとそのレベルはスキップされます。複数の誰でも承認できる場合は「/」で区切ります。"],
+ fReq:["Escribe un nombre.","Enter a name.","氏名を入力してください。"]
+};
+const LANGS = ["es","en","ja"];
+const LV = [
+ ["Especialista / Ingeniero","Specialist / Engineer","スペシャリスト/エンジニア"],
+ ["Gerente asistente","Assistant Manager","アシスタントマネージャー"],
+ ["Gerente / Gerente sr.*","Manager / Senior Manager*","マネージャー/シニアマネージャー*"],
+ ["Gerente de Compras","Purchasing Manager","購買マネージャー"],
+ ["Gerente sr.","Senior Manager","シニアマネージャー"],
+ ["Gerente general","General Manager","ゼネラルマネージャー"],
+ ["Gerente sr. de Compras","Purchasing Senior Manager","購買シニアマネージャー"]
+];
+const PROF = {AP:["Aprobador","Approver","承認者"],AR:["Aprobador y solicitante","Approver & requester","承認者兼申請者"],RQ:["Solicitante","Requester","申請者"]};
+const DIV = {
+ "MANUFACTURING":["Manufactura","Manufacturing","製造"],
+ "BLANKING":["Blanking","Blanking","ブランキング"],
+ "EHS & FACILITIES":["EHS e Instalaciones","EHS & Facilities","EHS・設備"],
+ "FINANCE":["Finanzas","Finance","財務"],
+ "HUMAN RESOURCES":["Recursos Humanos","Human Resources","人事"],
+ "INTERNAL AUDIT":["Auditoría Interna","Internal Audit","内部監査"],
+ "PRODUCTION CONTROL":["Control de Producción","Production Control","生産管理"],
+ "PURCHASING & SALES":["Compras y Ventas","Purchasing & Sales","購買・営業"],
+ "QUALITY CONTROL":["Control de Calidad","Quality Control","品質管理"],
+ "TPS/PO":["TPS/PO","TPS/PO","TPS/PO"],
+ "DIRECCIÓN":["Dirección","Management","経営陣"],
+ "ENGINEERING":["Ingeniería","Engineering","エンジニアリング"],
+ "ACCOUNTING":["Contabilidad","Accounting","経理"],
+ "INTERNAL LOGISTICS":["Logística Interna","Internal Logistics","社内物流"],
+ "MAINTENANCE":["Mantenimiento","Maintenance","保全"],
+ "STAMPING":["Estampado","Stamping","プレス"],
+ "WELDING":["Soldadura","Welding","溶接"],
+ "QUALITY":["Calidad","Quality","品質"]
+};
+const POS = {
+ "GENERAL MANAGER":["Gerente general","General Manager","ゼネラルマネージャー"],
+ "SENIOR MANAGER":["Gerente sr.","Senior Manager","シニアマネージャー"],
+ "MANAGER":["Gerente","Manager","マネージャー"],
+ "ASSISTANT MANAGER":["Gerente asistente","Assistant Manager","アシスタントマネージャー"],
+ "CHIEF TECHNICIAN":["Técnico jefe","Chief Technician","チーフテクニシャン"],
+ "TECHNICIAN":["Técnico","Technician","テクニシャン"],
+ "ENGINEER":["Ingeniero","Engineer","エンジニア"],
+ "SPECIALIST":["Especialista","Specialist","スペシャリスト"],
+ "STAFF":["Staff","Staff","スタッフ"],
+ "ASSISTANT":["Asistente","Assistant","アシスタント"],
+ "GROUP LEADER APPRENTICE":["Líder de grupo aprendiz","Group Leader Apprentice","グループリーダー見習い"]
+};
+const SUB = {
+ "BUSINESS":["Negocios","Business","ビジネス"],"PRODUCTION":["Producción","Production","生産"],
+ "ENVIRONMENTAL":["Ambiental","Environmental","環境"],"FACILITIES":["Instalaciones","Facilities","設備"],
+ "SAFETY":["Seguridad","Safety","安全"],"DIE":["Troqueles","Die","金型"],"PROJECT":["Proyectos","Project","プロジェクト"],
+ "WELDING":["Soldadura","Welding","溶接"],"GENERAL STORE":["Almacén general","General Store","一般倉庫"],
+ "PRESS":["Prensas","Press","プレス"],"STAMPING":["Estampado","Stamping","プレス加工"],"COILS":["Bobinas","Coils","コイル"],
+ "LOGISTICS/PPM":["Logística/PPM","Logistics/PPM","物流/PPM"],"MASS PRODUCTION":["Producción en serie","Mass Production","量産"],
+ "PFEP & PACKAGING":["PFEP y empaque","PFEP & Packaging","PFEPと梱包"],"SERVICE PARTS":["Refacciones de servicio","Service Parts","サービスパーツ"],
+ "AR & AP":["CxC y CxP","AR & AP","売掛・買掛"],"PAYROLL & COST":["Nómina y costos","Payroll & Cost","給与・原価"],
+ "GA":["Servicios generales","GA","総務"],"IT":["TI","IT","IT"],"LABOR":["Relaciones laborales","Labor","労務"],
+ "MEDICAL SERVICE":["Servicio médico","Medical Service","医務"],"RECRUITMENT":["Reclutamiento","Recruitment","採用"],
+ "IT, GA & MEDICAL SERVICE":["TI, servicios generales y servicio médico","IT, GA & Medical Service","IT・総務・医務"],
+ "LABOR, RECRUITMENT, TRAINING":["Laboral, reclutamiento y capacitación","Labor, Recruitment, Training","労務・採用・教育"],
+ "QA SUPPLIERS":["QA Proveedores","QA Suppliers","QA サプライヤー"],"QC CUSTOMERS":["QC Clientes","QC Customers","QC 顧客"],
+ "QC WELDING":["QC Soldadura","QC Welding","QC 溶接"],
+ "INTERNAL AUDIT":DIV["INTERNAL AUDIT"],"PURCHASING & SALES":DIV["PURCHASING & SALES"]
+};
+const ORDER = ["MANUFACTURING","BLANKING","EHS & FACILITIES","FINANCE","HUMAN RESOURCES","INTERNAL AUDIT","PRODUCTION CONTROL","PURCHASING & SALES","QUALITY CONTROL","TPS/PO","DIRECCIÓN"];
+const SLUG = {"MANUFACTURING":"manufacturing","BLANKING":"blanking","EHS & FACILITIES":"ehs-facilities","FINANCE":"finance","HUMAN RESOURCES":"human-resources","INTERNAL AUDIT":"internal-audit","PRODUCTION CONTROL":"production-control","PURCHASING & SALES":"purchasing-sales","QUALITY CONTROL":"quality-control","TPS/PO":"tps-po","DIRECCIÓN":"management"};
+const POS_LIST = Object.keys(POS);
+
+/* ---------- Estado ---------- */
+let lang = "es";
+try { const s = localStorage.getItem("matriz-lang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
+let cur = ORDER[0], view = "matrix", query = "", sel = null;
+let editMode = false, canWrite = null, db = null, ov = new Map(), confirmDel = null;
+let sync = "load";
+
+const li = () => LANGS.indexOf(lang);
+const t = k => UI[k][li()];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tcase = s => s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const tr = (dict, key, fb) => { const e = dict[String(key).toUpperCase()]; return e ? e[li()] : (fb ? fb(key) : key); };
+const dv = k => tr(DIV, k, tcase);
+const pos = k => tr(POS, k, tcase);
+const sub = k => (!k || k === "-") ? "" : tr(SUB, k);
+const areasTr = s => s.split(" / ").map(dv).join(" · ");
+const eff = () => {
+  const ids = new Set(BASE.map(b => b.id)), out = [];
+  BASE.forEach(b => {
+    const o = ov.get(b.id);
+    if (o && o.deleted) return;
+    out.push(o ? Object.assign({}, b, o, {id: b.id, _mod: true}) : b);
+  });
+  [...ov].filter(([id, o]) => !ids.has(id) && !o.deleted).sort((x, y) => (x[1].t || 0) - (y[1].t || 0))
+    .forEach(([id, o]) => out.push(Object.assign({}, o, {id, _mod: true, _new: true})));
+  return out;
+};
+const deletedCount = () => [...ov.values()].filter(o => o.deleted).length;
+
+/* ---------- Piezas de interfaz ---------- */
+function nm(name){
+  const odd = name.length < 3;
+  return `<span class="nm${odd ? " odd" : ""}" data-k="${esc(name.toUpperCase())}" title="${esc(odd ? t("oddTip") : t("hl"))}">${esc(tcase(name))}${odd ? " (" + esc(t("odd").toLowerCase()) + ")" : ""}</span>`;
+}
+function cell(v){
+  if (!v) return `<span class="skip">${esc(t("offL"))}</span>`;
+  const parts = v.split("/").map(x => x.trim()).filter(Boolean);
+  return parts.length === 1 ? nm(parts[0]) : `<span class="alt">${esc(t("anyOf"))}</span>` + parts.map(nm).join("");
+}
+function who(r){
+  return `<td class="who"><strong>${esc(tcase(r.n))}${r._new ? `<span class="mod">${esc(t("isNew"))}</span>` : r._mod ? `<span class="mod">${esc(t("modified"))}</span>` : ""}</strong>` +
+    `<span class="pos">${esc(pos(r.pos))}</span><br><span class="badge b-${r.p}">${esc(PROF[r.p][li()])}</span></td>`;
+}
+function actCell(r){
+  if (!editMode) return "";
+  const del = confirmDel === r.id
+    ? `<button type="button" class="btn sm danger" data-act="del2" data-id="${r.id}">${esc(t("rowConf"))}</button><button type="button" class="btn sm" data-act="delx">${esc(t("cancel"))}</button>`
+    : `<button type="button" class="btn sm" data-act="edit" data-id="${r.id}">${esc(t("rowEdit"))}</button>` +
+      (r._mod && !r._new ? `<button type="button" class="btn sm" data-act="reset" data-id="${r.id}">${esc(t("rowReset"))}</button>` : "") +
+      `<button type="button" class="btn sm danger" data-act="del" data-id="${r.id}">${esc(t("rowDel"))}</button>`;
+  return `<td><div class="acts">${del}</div></td>`;
+}
+const actTh = () => editMode ? `<th>${esc(t("acts"))}</th>` : "";
+
+function flowBlock(rows, divKey){
+  const groups = new Map();
+  rows.forEach(r => { if (!groups.has(r.d)) groups.set(r.d, []); groups.get(r.d).push(r); });
+  let html = `<section class="panel"><h3>${esc(t("flowT"))}</h3><p class="hint">${esc(t("flowH"))}</p>`;
+  groups.forEach((rs, d) => {
+    const flow = rs.filter(r => r.a && r.a.length);
+    if (!flow.length) return;
+    const steps = [];
+    for (let i = 0; i < 7; i++) {
+      const seen = new Set(), names = [];
+      flow.forEach(r => (r.a[i] || "").split("/").map(x => x.trim()).filter(Boolean).forEach(n => { if (!seen.has(n.toUpperCase())) { seen.add(n.toUpperCase()); names.push(n); } }));
+      steps.push(names);
+    }
+    const label = `<div class="lane-h">${esc(dv(groups.size > 1 ? d : divKey))}<span>${flow.filter(r => r.p !== "AP").length} ${esc(t("people"))}</span></div>`;
+    let route = `<span class="step origin"><span class="l">${esc(t("origin"))}</span><span>${esc(t("reqs"))}</span></span>`;
+    steps.forEach((names, i) => {
+      route += `<span class="arrow">→</span>`;
+      route += names.length
+        ? `<span class="step"><span class="l">A${i + 1} · ${esc(LV[i][li()])}</span>${names.map(nm).join("")}</span>`
+        : `<span class="step off"><span class="l">A${i + 1}</span><span>${esc(t("offL"))}</span></span>`;
+    });
+    html += `<div class="lane">${label}<div class="route">${route}</div></div>`;
+  });
+  return html + `</section>`;
+}
+
+function render(){
+  const all = eff();
+  document.documentElement.lang = lang;
+  document.getElementById("t-title").textContent = t("title");
+  document.getElementById("t-sub").textContent = t("sub");
+  document.querySelectorAll("#langseg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  document.getElementById("tabs").innerHTML = ORDER.map(k => {
+    const n = all.filter(r => r.div === k).length;
+    return `<button type="button" class="tab" data-div="${esc(k)}" aria-pressed="${k === cur}"><strong>${esc(dv(k))}</strong><span>${n} ${esc(t("people"))}</span></button>`;
+  }).join("");
+  const how = document.getElementById("how"), wasOpen = how.open;
+  how.innerHTML = `<summary>${esc(t("how"))}</summary><div class="legend">` +
+    `<div><h2>${esc(t("lvT"))}</h2><ol>${LV.map((l, i) => `<li><span class="lv">A${i + 1}</span>${esc(l[li()])}</li>`).join("")}</ol></div>` +
+    `<div><h2>${esc(t("profT"))}</h2><p><span class="badge b-RQ">${esc(PROF.RQ[li()])}</span> ${esc(t("pRQ"))}</p><p><span class="badge b-AR">${esc(PROF.AR[li()])}</span> ${esc(t("pAR"))}</p><p><span class="badge b-AP">${esc(PROF.AP[li()])}</span> ${esc(t("pAP"))}</p></div>` +
+    `<div><h2>${esc(t("notesT"))}</h2><p>${esc(t("n1"))}</p><p>${esc(t("n2"))}</p><p>${esc(t("n3"))}</p></div></div>`;
+  how.open = wasOpen;
+  document.getElementById("q").placeholder = t("search");
+  const vm = document.getElementById("vm"), vr = document.getElementById("vr");
+  vm.textContent = t("matrix"); vr.textContent = t("route");
+  vm.setAttribute("aria-pressed", view === "matrix"); vr.setAttribute("aria-pressed", view === "route");
+  const eb = document.getElementById("edit");
+  eb.hidden = !(db && canWrite !== false);
+  eb.textContent = editMode ? t("editOn") : t("edit"); eb.setAttribute("aria-pressed", editMode);
+  document.getElementById("add").hidden = !(editMode && db); document.getElementById("add").textContent = "+ " + t("add");
+  const rb = document.getElementById("restore"), dc = deletedCount();
+  rb.hidden = !(editMode && db && dc > 0); rb.textContent = `${t("restore")} (${dc})`;
+  const st = document.getElementById("status");
+  const smap = {load:["sLoad",""], live:["sLive","ok"], ro:["sRO",""], slow:["sSlow","bad"], err:["sErr","bad"]};
+  st.textContent = t(smap[sync][0]); st.className = "status " + smap[sync][1];
+
+  const isDir = cur === "DIRECCIÓN";
+  const rowsDiv = all.filter(r => r.div === cur);
+  const q = query;
+  const rows = rowsDiv.filter(r => !q || [r.n, r.pos, pos(r.pos), r.s, sub(r.s), r.d, dv(r.d), ...(r.a || [])].join(" ").toLowerCase().includes(q));
+  const reqs = rowsDiv.filter(r => r.p !== "AP").length, aps = rowsDiv.filter(r => r.p !== "RQ").length;
+  let html = `<div class="dhead"><h2>${esc(dv(cur))}</h2><span class="cnt">${rowsDiv.length} ${esc(t("people"))} · ${reqs} ${esc(t("reqs"))} · ${aps} ${esc(t("apprs"))}</span></div>`;
+  if (isDir) html += `<p class="notes">${esc(t("mgmt"))}</p>`;
+  else html += flowBlock(rowsDiv, cur);
+
+  if (!rows.length) html += `<div class="empty">${esc(t("empty"))}</div>`;
+  else {
+    const groups = new Map();
+    rows.forEach(r => { if (!groups.has(r.d)) groups.set(r.d, []); groups.get(r.d).push(r); });
+    groups.forEach((rs, d) => {
+      html += `<section class="panel bare">` +
+        (groups.size > 1 ? `<div class="dhead"><h2 style="font-size:17px">${esc(dv(d))}</h2><span class="cnt">${rs.length} ${esc(rs.length === 1 ? t("rec") : t("recs"))}</span></div>` : "") +
+        `<div class="scroll"><table>`;
+      if (isDir) {
+        html += `<thead><tr><th class="who">${esc(t("approver"))}</th><th>${esc(t("areas"))}</th>${actTh()}</tr></thead><tbody>` +
+          rs.map(r => `<tr>${who(r)}<td class="areas">${esc(areasTr(r.s))}</td>${actCell(r)}</tr>`).join("");
+      } else if (view === "matrix") {
+        html += `<thead><tr><th class="who">${esc(t("who"))}</th><th>${esc(t("subA"))}</th>` +
+          LV.map((l, i) => `<th><span class="lv">A${i + 1}</span><small>${esc(l[li()])}</small></th>`).join("") + `${actTh()}</tr></thead><tbody>` +
+          rs.map(r => `<tr>${who(r)}<td>${sub(r.s) ? esc(sub(r.s)) : `<span class="skip">—</span>`}</td>` +
+            (r.a && r.a.length ? r.a.map(v => `<td class="ap-cell">${cell(v)}</td>`).join("") : `<td colspan="7" class="none">${esc(t("noFlow"))}</td>`) +
+            `${actCell(r)}</tr>`).join("");
+      } else {
+        html += `<thead><tr><th class="who">${esc(t("who"))}</th><th>${esc(t("subA"))}</th><th>${esc(t("routeCol"))}</th>${actTh()}</tr></thead><tbody>` +
+          rs.map(r => {
+            let route;
+            if (!r.a || !r.a.length) route = `<span class="none">${esc(t("noFlow"))}</span>`;
+            else {
+              const steps = r.a.map((v, i) => v ? `<span class="step"><span class="l">A${i + 1}</span>${cell(v)}</span>` : "").filter(Boolean);
+              route = `<div class="route"><span class="step origin"><span class="l">${esc(t("origin"))}</span><span>${esc(tcase(r.n.split(" ").slice(0, 2).join(" ")))}</span></span>` + steps.map(s => `<span class="arrow">→</span>${s}`).join("") + `</div>`;
+            }
+            return `<tr>${who(r)}<td>${sub(r.s) ? esc(sub(r.s)) : `<span class="skip">—</span>`}</td><td>${route}</td>${actCell(r)}</tr>`;
+          }).join("");
+      }
+      html += `</tbody></table></div></section>`;
+    });
+  }
+  document.getElementById("out").innerHTML = html;
+
+  const bad = all.find(r => r.a && r.a.some(v => v && v.length < 3));
+  document.getElementById("notes").textContent = bad
+    ? t("oddNote").replace("{n}", tcase(bad.n)).replace("{v}", bad.a.find(v => v && v.length < 3)) : "";
+  paint();
+}
+function paint(){
+  document.querySelectorAll(".nm").forEach(e => e.classList.toggle("hl", sel !== null && e.dataset.k === sel));
+}
+
+/* ---------- Edición ---------- */
+const row = id => eff().find(r => r.id === id);
+function deptsOf(divKey){
+  const s = []; eff().filter(r => r.div === divKey).forEach(r => { if (!s.includes(r.d)) s.push(r.d); });
+  return s;
+}
+function openForm(id){
+  const r = id ? row(id) : null;
+  const isDir = cur === "DIRECCIÓN";
+  const base = r || {n:"", p: isDir ? "AP" : "RQ", pos: isDir ? "SENIOR MANAGER" : "STAFF", div: cur, d: deptsOf(cur)[0] || cur, s: "", a: ["","","","","","",""]};
+  const a = (base.a && base.a.length) ? base.a : ["","","","","","",""];
+  const names = new Set(); eff().forEach(x => (x.a || []).forEach(v => (v || "").split("/").forEach(n => { n = n.trim(); if (n) names.add(n.toUpperCase()); })));
+  const opt = (v, cur2, label) => `<option value="${esc(v)}"${v === cur2 ? " selected" : ""}>${esc(label)}</option>`;
+  const depts = deptsOf(base.div);
+  let f = `<div class="modal" id="mbg"><form id="mf" novalidate aria-label="${esc(r ? t("fEdit") : t("fNew"))}"><h2>${esc(r ? t("fEdit") : t("fNew"))}</h2><div class="grid">` +
+    `<label class="wide">${esc(t("fName"))}<input id="f-n" value="${esc(tcase(base.n))}" autocomplete="off"></label>` +
+    (isDir ? "" : `<label>${esc(t("fProf"))}<select id="f-p">${["RQ","AR","AP"].map(k => opt(k, base.p, PROF[k][li()])).join("")}</select></label>`) +
+    `<label>${esc(t("fPos"))}<select id="f-pos">${POS_LIST.map(k => opt(k, base.pos, POS[k][li()])).join("")}</select></label>` +
+    (isDir ? `<label class="wide">${esc(t("fAreas"))}<input id="f-s" value="${esc(base.s)}"></label>`
+      : `<label>${esc(t("fDept"))}<select id="f-d">${depts.map(k => opt(k, base.d, dv(k))).join("")}</select></label>` +
+        `<label>${esc(t("fSub"))}<input id="f-s" value="${esc(base.s === "-" ? "" : base.s)}"></label>`) +
+    `</div>`;
+  if (!isDir) {
+    f += `<fieldset><legend>${esc(t("fAppr"))}</legend><p class="hint">${esc(t("fHint"))}</p><div class="grid">` +
+      LV.map((l, i) => `<label>A${i + 1} · ${esc(l[li()])}<input id="f-a${i}" list="dl-names" value="${esc(a[i] ? a[i].split("/").map(x => tcase(x.trim())).join(" / ") : "")}" autocomplete="off"></label>`).join("") +
+      `</div><datalist id="dl-names">${[...names].map(n => `<option value="${esc(tcase(n))}">`).join("")}</datalist></fieldset>`;
+  }
+  f += `<div class="mfoot"><span class="err" id="ferr" role="alert"></span><button type="button" class="btn" id="fcancel">${esc(t("cancel"))}</button><button type="submit" class="btn primary">${esc(t("save"))}</button></div></form></div>`;
+  document.getElementById("modal").innerHTML = f;
+  const close = () => { document.getElementById("modal").innerHTML = ""; };
+  document.getElementById("fcancel").onclick = close;
+  document.getElementById("mbg").addEventListener("mousedown", e => { if (e.target.id === "mbg") close(); });
+  document.getElementById("mf").addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.getElementById("f-n").focus();
+  document.getElementById("mf").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = document.getElementById("f-n").value.trim().toUpperCase();
+    const err = document.getElementById("ferr");
+    if (!name) { err.textContent = t("fReq"); return; }
+    const pr = isDir ? "AP" : document.getElementById("f-p").value;
+    const av = isDir ? [] : LV.map((_, i) => document.getElementById("f-a" + i).value.split("/").map(x => x.trim()).filter(Boolean).join("/").toUpperCase());
+    const rec = {
+      n: name, p: pr, pos: document.getElementById("f-pos").value, div: base.div,
+      d: isDir ? base.d : document.getElementById("f-d").value,
+      s: isDir ? document.getElementById("f-s").value.trim() : (document.getElementById("f-s").value.trim() || "-"),
+      a: (pr === "AP" && av.every(v => !v)) ? [] : av
+    };
+    if (!r) rec.t = Date.now();
+    else if (ov.get(id) && ov.get(id).t) rec.t = ov.get(id).t;
+    try {
+      await db.collection("rows").doc(id || ("n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))).set(rec);
+      close();
+    } catch (x) { err.textContent = t("saveErr"); }
+  });
+}
+async function dbDo(fn){
+  try { await fn(); } catch (x) { const s = document.getElementById("status"); s.textContent = t("saveErr"); s.className = "status bad"; }
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById("langseg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  lang = b.dataset.l; try { localStorage.setItem("matriz-lang", lang); } catch (x) {}
+  render();
+});
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  cur = b.dataset.div; confirmDel = null; sel = null;
+  try { location.hash = SLUG[cur]; } catch (x) {}
+  render();
+});
+window.addEventListener("hashchange", () => {
+  const k = ORDER.find(d => SLUG[d] === location.hash.slice(1));
+  if (k && k !== cur) { cur = k; render(); }
+});
+document.getElementById("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("vm").addEventListener("click", () => { view = "matrix"; render(); });
+document.getElementById("vr").addEventListener("click", () => { view = "route"; render(); });
+document.getElementById("edit").addEventListener("click", () => { editMode = !editMode; confirmDel = null; render(); });
+document.getElementById("add").addEventListener("click", () => openForm(null));
+document.getElementById("restore").addEventListener("click", () => dbDo(async () => {
+  for (const [id, o] of [...ov]) if (o.deleted) await db.collection("rows").doc(id).delete();
+}));
+document.getElementById("out").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]");
+  if (a) {
+    const id = a.dataset.id, act = a.dataset.act;
+    if (act === "edit") openForm(id);
+    else if (act === "del") { confirmDel = id; render(); }
+    else if (act === "delx") { confirmDel = null; render(); }
+    else if (act === "del2") {
+      confirmDel = null;
+      const isNew = !BASE.some(b => b.id === id);
+      dbDo(() => isNew ? db.collection("rows").doc(id).delete() : db.collection("rows").doc(id).set({deleted: true}));
+      render();
+    } else if (act === "reset") dbDo(() => db.collection("rows").doc(id).delete());
+    return;
+  }
+  const n = e.target.closest(".nm"); if (!n) return;
+  sel = sel === n.dataset.k ? null : n.dataset.k; paint();
+});
+
+/* ---------- Datos compartidos (opcional) ---------- */
+(async () => {
+  const h = ORDER.find(d => SLUG[d] === location.hash.slice(1)); if (h) cur = h;
+  render();
+  const c = window.claude;
+  if (!c || !c.use) { sync = "ro"; render(); return; }
+  try {
+    const user = await c.use("user");
+    if (user) { try { canWrite = await user.can("data.write"); } catch (x) {} }
+    db = await c.use("db");
+  } catch (x) { db = null; }
+  if (!db) { sync = "ro"; render(); return; }
+  const timer = setTimeout(() => { if (sync === "load") { sync = "slow"; render(); } }, 10000);
+  db.collection("rows").onSnapshot(snap => {
+    ov = new Map(snap.docs.map(d => [d.id, d.data()]));
+    if (!snap.metadata.fromCache || sync === "load") { sync = canWrite === false ? "ro" : "live"; clearTimeout(timer); }
+    render();
+  }, () => { clearTimeout(timer); sync = "err"; render(); });
+  render();
+})();
+</script>
+
+<style>#langseg{display:none!important}</style>
+<script>
+(function(){
+ var TH={light:{'--bg':'#ffffff','--surface':'#ffffff','--ink':'#0b0b0b','--muted':'#52514e','--line':'#e6e6e3','--head':'#f3f3f1','--accent':'#0b0b0b','--accent-ink':'#ffffff','--accent-soft':'#ececea'},
+  ocean:{'--bg':'#eaf1f8','--surface':'#f8fbfe','--ink':'#0a1b2e','--muted':'#3f566b','--line':'#d5e1ec','--head':'#e0eaf3','--accent':'#1c5cab','--accent-ink':'#ffffff','--accent-soft':'#d3e3f4'},
+  peach:{'--bg':'#f6e3d9','--surface':'#fff7f2','--ink':'#3a2326','--muted':'#7a5358','--line':'#efd5c8','--head':'#f6e6dd','--accent':'#c85a6f','--accent-ink':'#fff7f2','--accent-soft':'#f6d9d9'}};
+ var lastSkin='',lastLang='';
+ function tick(){ var P=null; try{ P=window.parent; }catch(e){}
+  var skin='light',lg=null;
+  try{ skin=((P&&P.COMPRAS_SKIN)||{}).skin||''; if(!skin){ var st=JSON.parse(localStorage.getItem('ktmex-fac-portal-v1')||'{}'); skin=st.skin||'light'; } }catch(e){}
+  if(!TH[skin]) skin='light';
+  if(skin!==lastSkin){ lastSkin=skin; var r=document.documentElement; Object.keys(TH[skin]).forEach(function(k){ r.style.setProperty(k,TH[skin][k]); }); }
+  try{ lg=P&&P.eval('LANG'); }catch(e){}
+  if(lg&&LANGS.indexOf(lg)>=0&&lg!==lastLang){ lastLang=lg; if(lang!==lg){ lang=lg; render(); } } }
+ tick(); setInterval(tick,300);
+})();
+</script>
+<style id="af-color">
+:root{--accent:#2563eb;--accent-ink:#fff}
+#t-title{color:#17345F}
+.tab{border-left:4px solid var(--tc,#2563eb);transition:transform .15s,box-shadow .15s}
+.tab:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,30,60,.12);border-color:var(--tc,#2563eb)}
+.tab[aria-pressed=true]{background:var(--tc,#2563eb);border-color:var(--tc,#2563eb);color:#fff}
+#tabs .tab:nth-child(11n+1){--tc:#2563eb}#tabs .tab:nth-child(11n+2){--tc:#0891b2}#tabs .tab:nth-child(11n+3){--tc:#16a34a}#tabs .tab:nth-child(11n+4){--tc:#d97706}#tabs .tab:nth-child(11n+5){--tc:#e11d48}#tabs .tab:nth-child(11n+6){--tc:#7c3aed}#tabs .tab:nth-child(11n+7){--tc:#0d9488}#tabs .tab:nth-child(11n+8){--tc:#ea580c}#tabs .tab:nth-child(11n+9){--tc:#4f46e5}#tabs .tab:nth-child(11n+10){--tc:#be185d}#tabs .tab:nth-child(11n+11){--tc:#475569}
+#how{border-left:4px solid #2563eb;background:#eff6ff}
+.seg button[aria-pressed=true]{background:#2563eb;color:#fff}
+.panel{border-top:3px solid #2563eb}
+.lane-h{color:#17345F;padding-left:8px;border-left:4px solid #60a5fa}
+.step{border-top:3px solid var(--lc,#94a3b8);background:var(--lb,#fff)}
+.step .l{color:var(--lc,#64748b)}
+.step.origin{background:#17345F;border-color:#17345F;color:#fff}.step.origin .l{color:#fff}
+.step.off{background:transparent;border-top-style:dashed}
+.step[data-lv="1"]{--lc:#2563eb;--lb:#eff6ff}.step[data-lv="2"]{--lc:#0891b2;--lb:#ecfeff}.step[data-lv="3"]{--lc:#16a34a;--lb:#f0fdf4}.step[data-lv="4"]{--lc:#d97706;--lb:#fffbeb}.step[data-lv="5"]{--lc:#ea580c;--lb:#fff7ed}.step[data-lv="6"]{--lc:#e11d48;--lb:#fff1f2}.step[data-lv="7"]{--lc:#7c3aed;--lb:#f5f3ff}
+.arrow{color:#2563eb}
+.af-guide{display:inline-flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font:700 13.5px system-ui,sans-serif;cursor:pointer;animation:afPulse 1.8s ease-in-out infinite}
+@keyframes afPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}50%{box-shadow:0 0 0 9px rgba(37,99,235,0)}}
+.af-ring{position:fixed;z-index:9998;border:3px solid #dc2626;border-radius:10px;box-shadow:0 0 0 4px rgba(220,38,38,.22),0 0 0 9999px rgba(15,23,42,.28);pointer-events:none;transition:all .25s}
+.af-tc{position:fixed;right:16px;bottom:70px;z-index:9999;width:310px;max-width:calc(100vw - 32px);background:#fff;color:#0f172a;border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px rgba(15,23,42,.3);font:13.5px system-ui,sans-serif}
+.af-tc-n{font-size:11px;font-weight:700;letter-spacing:.06em;color:#64748b;text-transform:uppercase}.af-tc h4{margin:6px 0 4px;font-size:15px}.af-tc p{margin:0 0 6px;line-height:1.45;color:#334155}.af-tc small{display:block;color:#64748b;margin-bottom:10px}
+.af-tc .r{display:flex;justify-content:space-between;gap:8px}.af-tc button{font:600 13px system-ui,sans-serif;border-radius:9px;padding:7px 13px;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#0f172a}.af-tc button.p{background:#2563eb;border-color:#2563eb;color:#fff}.af-tc .x{position:absolute;top:8px;right:10px;border:0;padding:2px 6px;font-size:16px;background:none}
+</style>
+<script>
+(function(){
+ function L(){ var l='es'; try{ l=window.parent.LANG||l; }catch(e){} return l==='en'?0:l==='ja'?2:1; }
+ function tag(){ document.querySelectorAll('.step:not(.origin)').forEach(function(s){ var l=s.querySelector('.l'), m=l&&/A\s*(\d)/.exec(l.textContent); if(m&&s.getAttribute('data-lv')!==m[1]) s.setAttribute('data-lv',m[1]); }); }
+ var STEPS=[
+  ['#tabs',['Divisions','Divisiones','部門'],['Each tab is a division with its head count. Click one to see its own approval flow.','Cada pestaña es una división con su número de personas. Haz clic en una para ver su flujo de aprobación.','各タブは部門と人数です。クリックするとその部門の承認フローを表示します。']],
+  ['#how',['How to read the matrix','Cómo leer la matriz','マトリクスの読み方'],['Open this note for the meaning of each level and of the dotted (skipped) ones.','Abre esta nota para ver qué significa cada nivel y los niveles punteados (omitidos).','各レベルと点線（省略）レベルの意味はこのノートを開いて確認できます。']],
+  ['#q',['Search','Buscar','検索'],['Type a person, position, sub-area or approver to filter the division.','Escribe una persona, puesto, sub área o aprobador para filtrar la división.','氏名・役職・サブエリア・承認者を入力して絞り込みます。']],
+  ['.seg',['Matrix / Route','Matriz / Ruta','マトリクス／ルート'],['«Matriz» shows who approves each person, level by level; «Ruta» shows each person’s chain as a path.','«Matriz» muestra quién aprueba a cada persona, nivel por nivel; «Ruta» muestra la cadena de cada persona como camino.','「マトリクス」は各人の承認者をレベル別に、「ルート」は各人の承認経路を表示します。']],
+  ['#out .panel',['Division flow','Flujo de la división','部門のフロー'],['Each sub-area has its lane: the request starts on the dark box and moves right through levels A1 to A7. Every level has its own color.','Cada sub área tiene su carril: la solicitud inicia en el recuadro oscuro y avanza a la derecha por los niveles A1 a A7. Cada nivel tiene su color.','サブエリアごとにレーンがあり、依頼は濃色の枠から始まりA1〜A7へ右に進みます。レベルごとに色が異なります。']],
+  ['#out .step:not(.origin)',['Approvers','Aprobadores','承認者'],['Click a name to highlight every place where that person approves.','Haz clic en un nombre para resaltar todos los lugares donde esa persona aprueba.','名前をクリックすると、その人が承認する箇所がすべて強調されます。']]
+ ];
+ var i=0,on=false,ring,card;
+ function vis(){ return STEPS.filter(function(s){ var e=document.querySelector(s[0]); return e&&e.getBoundingClientRect().width>0; }); }
+ function show(){ var S=vis(); if(!S.length){ stop(); return; } i=Math.max(0,Math.min(i,S.length-1)); var s=S[i], el=document.querySelector(s[0]), l=L(); el.scrollIntoView({block:'center',behavior:'instant'}); var r=el.getBoundingClientRect(), h=Math.min(r.height,window.innerHeight*0.6);
+  ring.style.cssText='left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(h+12)+'px';
+  card.innerHTML='<button class="x" data-a="x" aria-label="Cerrar">×</button><div class="af-tc-n">'+['Step ','Paso ','ステップ '][l]+(i+1)+[' of ',' de ',' / '][l]+S.length+'</div><h4>'+s[1][l]+'</h4><p>'+s[2][l]+'</p><small>'+['Use the ← → keys to go back or forward · Esc closes','Usa las flechas ← → del teclado para retroceder o avanzar · Esc cierra','キーボードの ← → で戻る／進む · Esc で閉じる'][l]+'</small><div class="r"><button data-a="b"'+(i?'':' disabled style="opacity:.4"')+'>'+['Back','Atrás','戻る'][l]+'</button><button class="p" data-a="n">'+(i===S.length-1?['Finish','Terminar','完了'][l]:['Next','Siguiente','次へ'][l])+'</button></div>'; }
+ function start(){ if(on) return; on=true; i=0; ring=document.createElement('div'); ring.className='af-ring'; card=document.createElement('div'); card.className='af-tc'; document.body.append(ring,card); card.addEventListener('click',function(e){ var a=e.target.getAttribute&&e.target.getAttribute('data-a'); if(a==='x') stop(); else if(a==='b') step(-1); else if(a==='n') step(1); }); show(); }
+ function stop(){ on=false; if(ring) ring.remove(); if(card) card.remove(); }
+ function step(d){ if(!on) return; var n=vis().length; if(d>0&&i>=n-1){ stop(); return; } i+=d; show(); }
+ function key(e){ if(!on) return; if(e.key==='ArrowRight'){ e.preventDefault(); step(1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); } else if(e.key==='Escape') stop(); }
+ document.addEventListener('keydown',key); try{ if(window.parent!==window) window.parent.document.addEventListener('keydown',function(e){ if(on&&document.defaultView&&window.frameElement&&window.frameElement.isConnected) key(e); }); }catch(e){}
+ window.addEventListener('resize',function(){ if(on) show(); }); window.addEventListener('scroll',function(){ if(on){ var S=vis(), el=S[i]&&document.querySelector(S[i][0]); if(el){ var r=el.getBoundingClientRect(), h=Math.min(r.height,window.innerHeight*0.6); ring.style.left=(r.left-6)+'px'; ring.style.top=(r.top-6)+'px'; ring.style.width=(r.width+12)+'px'; ring.style.height=(h+12)+'px'; } } },true);
+ function btn(){ var sub=document.getElementById('t-sub'); if(!sub) return; var b=document.querySelector('.af-guide'), l=L(), tx=['Start interactive guide','Iniciar guía interactiva','ガイドを開始'][l]; if(!b){ b=document.createElement('button'); b.type='button'; b.className='af-guide'; b.addEventListener('click',start); sub.insertAdjacentElement('afterend',b); } var h='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> '+tx; if(b.dataset.t!==tx){ b.dataset.t=tx; b.innerHTML=h; } }
+ setInterval(function(){ tag(); btn(); },500); tag(); btn();
+})();
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   KTMEX Compras V3.1 · Capa de datos compartidos
+   KTMEX Compras V4.0 · Capa de datos compartidos
    - Arranca el motor solo dentro del portal, con el usuario que inició sesión.
    - Solicitudes, RFQ, Bench Mark, Ringi, facturas, presupuesto, proveedores y
      altas se guardan en Google Sheets (Apps Script); los anexos, firmas y fotos
@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v3.1.0';
+  var ENGINE_VER = 'v4.0.0';
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -193,13 +193,24 @@
       var p = profileOf(u); return { k: buyerKey(u.username), rt: String(u.name).split(' ')[0], sv: u.name, id: p.id, name: u.name, w: 1, role: p.role, roles: p.roles.slice() };
     });
     var flows = b.flows || [];
+    /* V4.0: CMP_FLUJOS puede traer usuarios o nombres de persona (los escribe el editor de flujos). */
+    function nameMatch(entry, u) {
+      var e = String(entry || '').trim(); if (!e || !u) return false;
+      if (e.toLowerCase() === u.username) return true;
+      var a = norm(e).split(' ').filter(Boolean), b = norm(u.name).split(' ');
+      return a.length >= 2 && a.every(function (w) { return b.indexOf(w) >= 0; });
+    }
     function rowFor(user, dept) {
-      return flows.filter(function (f) { return f.req && f.req === user; })[0] || flows.filter(function (f) { return !f.req && f.dept === dept; })[0] || null;
+      var u = CMP.byUser[user];
+      return flows.filter(function (f) { return f.req && nameMatch(f.req, u); })[0] || flows.filter(function (f) { return !f.req && f.dept === dept; })[0] || null;
     }
     function cell(v) {
       var s = String(v || '').trim(); if (!s) return '';
       if (s.toUpperCase() === 'SKIP' || s === '-') return 'SKIP';
-      return s.split('/').map(function (x) { x = x.trim(); var u = CMP.byUser[x.toLowerCase()]; return u ? u.name : x; }).filter(Boolean).join('/');
+      return s.split('/').map(function (x) {
+        x = x.trim(); var u = CMP.byUser[x.toLowerCase()] || CMP.directory.filter(function (d) { return nameMatch(x, d); })[0];
+        return u ? u.name : x;
+      }).filter(Boolean).join('/');
     }
     CMP.flowRows = [];
     CMP.directory.forEach(function (u) {

@@ -1,0 +1,33 @@
+
+/* ===== iPhone / iPad (≤900px): misma versión actual, adaptada a pantalla táctil ===== */
+@media (max-width:900px){
+  html body #kxd-hot{display:none!important}
+  /* menú lateral → barra inferior */
+  html body #kxd{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;max-height:none!important;transform:none!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;padding:6px 8px!important;border-radius:22px!important;overflow-x:auto!important;overflow-y:hidden!important}
+  html body #kxd .kd-logo,html body #kxd .kd-sep,html body #kxd .kd-me,html body #kxd .kd-clk,html body #kxd .kd-ver{display:none!important}
+  html body #kxd .kd-i{width:64px!important;flex:none!important;padding:2px!important;gap:2px!important;font-size:10px!important}
+  html body #kxd .kd-i .ci{width:36px!important;height:36px!important}
+  html body #kxd #kd-items{flex-direction:row!important;flex:none!important;gap:0!important}
+  html body #kxd .kd-lang,html body #kxd .kd-row{flex:none!important;margin:0 6px!important}
+  html body #kxd.kd-setmode{top:auto!important;flex-direction:column!important;align-items:stretch!important;max-height:72vh!important;overflow-y:auto!important;padding:12px 10px!important}
+  html body #notif-panel{left:8px!important;right:8px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important}
+  html body:not(.kx-login){padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  html body.kx-home{padding-bottom:0!important}
+  /* inicio: una columna con desplazamiento */
+  html body.kx-home #view-home.kxh{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+  html body.kx-home #kxh-hero{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:auto!important;min-height:100dvh!important;border-radius:0!important;box-shadow:none!important}
+  html body.kx-home #kxh-hero .kxh-l{height:auto!important;width:100%!important;max-width:none!important;padding:max(22px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))!important;justify-content:flex-start!important}
+  html body.kx-home #kxh-hero .kxh-r,html body.kx-home #kxh-hero .kxh-ttl,html body.kx-home #kxh-ver{display:none!important}
+  html body.kx-home #kxh-hero>svg{opacity:.22}
+  html body.kx-home #kxh-hero .kxh-brand{margin-bottom:18px!important}
+  html body.kx-home #kxh-hero .kxh-h{font-size:30px!important}
+  html body.kx-home #kxh-hero .kxh-s{max-width:none!important}
+  html body.kx-home #kxh-bgrid{width:100%!important;max-width:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  /* ventanas flotantes (solicitud, formularios, flujos) → pantalla completa */
+  html body.kx-form #compras-frame,html body.kx-flv #view-flujos{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:calc(100dvh - 84px - env(safe-area-inset-bottom))!important;border-radius:0!important}
+  /* personalizar ventana */
+  html body #wpp{max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 90px)!important;overflow-y:auto!important}
+  /* inicio de sesión: los campos no se salen de la tarjeta */
+  html body.kx-login input{box-sizing:border-box!important;max-width:100%!important}
+}
+@media (max-width:520px){ html body.kx-home #kxh-bgrid{grid-template-columns:1fr!important} }

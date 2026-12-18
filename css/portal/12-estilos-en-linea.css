@@ -1,0 +1,15 @@
+/* (c) 2026 Pedro Loya Rocha - KTMEX. Obra: Sistema de Compras KTMEX. ID: KTMEX-COMPRAS-PLR-2026. Todos los derechos de autoria reservados. */
+/* style#kt-nodemo */
+#kt-fl-sim,#kt-rst-btn,[data-rst-open],[data-dm="reset"]{display:none!important}
+/* style#inline381425 */
+.entr-l{display:block;font-size:.7rem;font-weight:700;color:#334155;margin:8px 0 3px}
+/* style#inline384659 */
+.ap-fila{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #F1F5F9;font-size:.74rem;cursor:pointer}.ap-fila:hover{background:#F8FAFC}.ap-fila.sel{background:#FEF2F2;font-weight:700;color:#0F2A4A}
+/* style#kx-nogear */
+#wpg{display:none!important}
+/* style#kx-wide */
+@media(min-width:901px){html body.kx-form #compras-frame{left:122px!important;top:8px!important;transform:none!important;width:calc(100vw - 134px)!important;height:calc(100vh - 16px)!important;border-radius:22px!important}}
+/* style#kx-nologo */
+#kxd .kd-logo{display:none!important}
+/* style#kx-nologout */
+#kxh-logout{display:none!important}

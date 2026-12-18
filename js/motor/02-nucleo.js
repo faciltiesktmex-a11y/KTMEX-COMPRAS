@@ -153,7 +153,7 @@ const MONTHS = {
 const LOCALE = {en:'en-US', es:'es-MX', ja:'ja-JP'};
 const MSHORT = {en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], es:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'], ja:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']};
 let _swP=null,_swV=false;
-function ktSw(){ try{ const id=S&&S.profile; if(id===_swP) return _swV; const P=window.parent; if(!P||P===window){ return false; } const u=(P.KT_SIM_USERS||[]).find(x=>x.id===id); if(!u) return false; _swP=id; _swV=(u.g===0||u.g===4); return _swV; }catch(e){ return false; } }
+function ktSw(){ try{ const id=S&&S.profile; if(id===_swP) return _swV; const P=window.parent; if(!P||P===window||!P.KTP){ return false; } _swP=id; _swV=P.KTP.homeMode()!=='b'; return _swV; }catch(e){ return false; } }   /* V4.0: solicitante = usuario sin privilegios de Compras */
 function ktCot(){ try{ return ktSw() && window.parent.__ktReqMode==='cot'; }catch(e){ return false; } }
 function ktDemoUI(){ return ktSw() && !ktCot(); }
 function t(k, v){ if(k==='nav.new'||k==='nav.gest'||k==='a.submitGen'){ if(ktSw()){ if(ktCot()) k = k==='nav.new' ? 'nav.swNew' : k==='nav.gest' ? 'nav.swGest' : 'a.swSubmit'; else if(k==='nav.new') k='nav.dNew'; else if(k==='a.submitGen') k='a.dSubmit'; } } const e=I[k]; let s = e ? (e[LIDX[S.lang]] ?? e[0]) : k; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s; }

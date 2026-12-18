@@ -1,6 +1,14 @@
 {
- "version": "3.1.0",
+ "version": "4.0.0",
  "archivos": [
+  {
+   "path": "apps/aprobacion.html",
+   "bytes": 50897
+  },
+  {
+   "path": "apps/flujos.html",
+   "bytes": 40118
+  },
   {
    "path": "assets/formatos-oficiales.b64",
    "bytes": 1145188
@@ -18,8 +26,12 @@
    "bytes": 47199
   },
   {
+   "path": "assets/ktmex-logo.png",
+   "bytes": 34826
+  },
+  {
    "path": "compras-app.html",
-   "bytes": 189631
+   "bytes": 189638
   },
   {
    "path": "config.js",
@@ -27,19 +39,71 @@
   },
   {
    "path": "css/compras-app.css",
-   "bytes": 117344
+   "bytes": 119444
+  },
+  {
+   "path": "css/portal-v4.css",
+   "bytes": 3182
+  },
+  {
+   "path": "css/portal/01-base.css",
+   "bytes": 29031
+  },
+  {
+   "path": "css/portal/02-ventanas-centradas.css",
+   "bytes": 2094
+  },
+  {
+   "path": "css/portal/03-inicio-login.css",
+   "bytes": 13921
+  },
+  {
+   "path": "css/portal/04-barra-lateral.css",
+   "bytes": 7525
+  },
+  {
+   "path": "css/portal/05-responsivo.css",
+   "bytes": 3607
+  },
+  {
+   "path": "css/portal/06-panel-lateral.css",
+   "bytes": 5316
+  },
+  {
+   "path": "css/portal/07-riel.css",
+   "bytes": 3255
+  },
+  {
+   "path": "css/portal/08-home.css",
+   "bytes": 1351
+  },
+  {
+   "path": "css/portal/09-ajuste.css",
+   "bytes": 3010
+  },
+  {
+   "path": "css/portal/10-mosaicos.css",
+   "bytes": 1727
+  },
+  {
+   "path": "css/portal/11-flujos.css",
+   "bytes": 5024
+  },
+  {
+   "path": "css/portal/12-estilos-en-linea.css",
+   "bytes": 1053
   },
   {
    "path": "index.html",
-   "bytes": 25251
+   "bytes": 148916
   },
   {
    "path": "js/core/admin.js",
-   "bytes": 27616
+   "bytes": 27066
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 38774
+   "bytes": 39334
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -47,7 +111,7 @@
   },
   {
    "path": "js/motor/02-nucleo.js",
-   "bytes": 2144301
+   "bytes": 2144306
   },
   {
    "path": "js/motor/03-modulos.js",
@@ -90,12 +154,80 @@
    "bytes": 364
   },
   {
+   "path": "js/portal/autoria.js",
+   "bytes": 3268
+  },
+  {
+   "path": "js/portal/barra-lateral-fijar.js",
+   "bytes": 2786
+  },
+  {
+   "path": "js/portal/barra-lateral.js",
+   "bytes": 18985
+  },
+  {
+   "path": "js/portal/comentarios.js",
+   "bytes": 15882
+  },
+  {
+   "path": "js/portal/cotizaciones-menores.js",
+   "bytes": 87938
+  },
+  {
+   "path": "js/portal/cursor.js",
+   "bytes": 11184
+  },
+  {
+   "path": "js/portal/idioma-en-ja.js",
+   "bytes": 13806
+  },
+  {
+   "path": "js/portal/matriz-accesos-i18n.js",
+   "bytes": 18165
+  },
+  {
+   "path": "js/portal/matriz-accesos.js",
+   "bytes": 36801
+  },
+  {
+   "path": "js/portal/mosaicos-inicio.js",
+   "bytes": 5227
+  },
+  {
+   "path": "js/portal/novedades.js",
+   "bytes": 18522
+  },
+  {
+   "path": "js/portal/nucleo.js",
+   "bytes": 34795
+  },
+  {
+   "path": "js/portal/personalizar-ventana.js",
+   "bytes": 17399
+  },
+  {
+   "path": "js/portal/selector-fechas.js",
+   "bytes": 9560
+  },
+  {
+   "path": "js/portal/tema.js",
+   "bytes": 36381
+  },
+  {
+   "path": "js/portal/visor-fotos.js",
+   "bytes": 1924
+  },
+  {
+   "path": "js/portal/vista-dispositivo.js",
+   "bytes": 8753
+  },
+  {
    "path": "manifest.webmanifest",
    "bytes": 546
   },
   {
    "path": "service-worker.js",
-   "bytes": 1451
+   "bytes": 2459
   },
   {
    "path": "windows/administration.html",

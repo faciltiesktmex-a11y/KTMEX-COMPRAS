@@ -1,5 +1,5 @@
 /* =====================================================================
-   KTMEX Compras V3.1 · Administración de usuarios (portal)
+   KTMEX Compras V4.0 · Administración de usuarios (portal)
    Agregar personal, privilegios, contraseñas temporales, fotos, bajas y bitácora.
    Disponible para el rol ADMIN y para la administración de Compras (padm).
    ===================================================================== */
@@ -28,8 +28,7 @@
 
   var ST = { data: null, filter: 'activos', q: '', tab: 'users', log: null, hideLogins: true, busy: false };
 
-  var CSS = '#adminView{position:fixed;inset:0 0 0 126px;z-index:11;background:#f5f7fa;display:none;flex-direction:column}#adminView.show{display:flex}' +
-    '#adminBar{height:48px;flex:none;background:#173e67;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}#adminBar button{border:0;background:#fff;color:#173e67;border-radius:8px;padding:7px 12px;font-weight:700}' +
+  var CSS = '#adminView{display:none;flex-direction:column;min-height:100vh}#adminView.show{display:flex}' +
     '.adm{flex:1;overflow:auto;padding:18px 22px 40px}.adm-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.adm-tabs{display:flex;gap:6px;margin-right:auto}' +
     '.adm-tabs button,.adm-f button{border:1px solid #d6e0ec;background:#fff;color:#33475f;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}.adm-tabs button.on,.adm-f button.on{background:#173e67;border-color:#173e67;color:#fff}' +
     '.adm-f{display:flex;gap:6px;flex-wrap:wrap}.adm input[type=search],.adm-in,.adm select{border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;font:inherit;background:#fff;min-width:0}' +
@@ -47,7 +46,7 @@
     '.adm-rg label{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:13px;color:#1f2f45}.adm-rg label small{display:block;color:#7a8aa0;font-weight:500;font-size:11px}.adm-rg details summary{cursor:pointer;font-size:12px;font-weight:800;color:#173e67}' +
     '.adm-pw{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.06em;background:#f4f7fb;border:1px dashed #9fb6d1;border-radius:10px;padding:12px 14px;text-align:center;margin:10px 0}' +
     '.adm-err{color:#b42318;font-size:13px;margin-top:8px;min-height:18px}.adm-phbox{display:flex;align-items:center;gap:12px}.adm-phbox .adm-ph{width:64px;height:64px;font-size:20px}' +
-    '@media(max-width:700px){#adminView{inset:0 0 0 76px}.adm-g{grid-template-columns:1fr}.adm-t thead{display:none}.adm-t td{display:block;border:0;padding:4px 12px}.adm-t tr{display:block;border-bottom:1px solid #eef2f7;padding:8px 0}}';
+    '@media(max-width:700px){.adm-g{grid-template-columns:1fr}.adm-t thead{display:none}.adm-t td{display:block;border:0;padding:4px 12px}.adm-t tr{display:block;border-bottom:1px solid #eef2f7;padding:8px 0}}';
 
   function api(a, p) { return window.KTP.api(a, p); }
   function initials(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
@@ -66,18 +65,15 @@
     if ($('adminView')) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var v = document.createElement('section'); v.id = 'adminView';
-    v.innerHTML = '<div id="adminBar"><strong>Administración de usuarios</strong><button type="button" id="adminBack">← Inicio</button></div><div class="adm" id="admBody"></div>';
-    $('portal').appendChild(v);
-    $('adminBack').onclick = function () { close(); var h = $('backHome'); if (h) h.click(); };
+    v.innerHTML = '<div class="kt-winbar"><button type="button" class="kt-back" id="adminBack"><i class="fas fa-arrow-left"></i> Inicio</button><b>Administración de usuarios</b><span class="kt-sp"></span></div><div class="adm" id="admBody"></div>';
+    $('view-admin').appendChild(v);
+    $('adminBack').onclick = function () { close(); showView('home'); };
     v.addEventListener('click', onClick);
     v.addEventListener('input', function (e) { if (e.target.id === 'admQ') { ST.q = e.target.value; drawTable(); } });
   }
   function open() {
     mount();
-    document.querySelectorAll('#moduleView').forEach(function (m) { m.classList.remove('show'); });
-    $('homeView').style.display = 'none';
     $('adminView').classList.add('show');
-    document.querySelectorAll('.nav-item').forEach(function (x) { x.classList.toggle('active', x.dataset.nav === 'admin'); });
     load();
   }
   function close() { var v = $('adminView'); if (v) v.classList.remove('show'); }

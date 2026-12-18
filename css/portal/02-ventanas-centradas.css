@@ -1,0 +1,34 @@
+
+/* ══════════════════════════════════════════════════════════════
+   V9.0.1 — VENTANAS CENTRADAS EN CELULAR, iPAD, LAPTOP Y COMPUTADORA
+
+   Tres problemas que había:
+   1. Dos ventanas (detalle de inspección y material) usaban la clase
+      "modal", que no tenía ningún estilo: se dibujaban dentro de la
+      página en lugar de encima, sin centrar.
+   2. Con align-items:center, una ventana más alta que la pantalla perdía
+      su parte de arriba: quedaba cortada y no se podía desplazar hasta ella.
+   3. En iPhone y iPad, "vh" incluye la barra del navegador, así que una
+      ventana del 92vh se salía de la pantalla visible.
+
+   La técnica: el fondo se desplaza y la ventana usa margin:auto. Si cabe,
+   queda centrada en ambos ejes; si es más alta que la pantalla, empieza
+   arriba y se puede recorrer completa. Se respetan las zonas seguras de
+   los equipos con muesca.
+   ══════════════════════════════════════════════════════════════ */
+.modal-bg, .modal{
+  /* V9.1.2: 90, por encima del menú lateral de escritorio (80) y por debajo
+     de los avisos (99). Con 60, el menú tapaba la parte izquierda de las
+     ventanas anchas: revisión, reporte y documento final. */
+  position:fixed; inset:0; z-index:90;
+  display:flex; align-items:flex-start; justify-content:center;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+          max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.modal{ background:rgba(8,18,36,.62); }
+.modal-bg, .modal{ -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+.modal-bg > *, .modal > *{ margin:auto; flex-shrink:0; }
+@supports (height: 100dvh){
+  .modal-bg > .card, .modal > .modal-box{ max-height:calc(100dvh - 24px) !important; }
+}

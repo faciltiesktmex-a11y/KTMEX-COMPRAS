@@ -1,0 +1,41 @@
+
+/* ===== Ajuste automático: sin barra deslizable, y versiones iPad / iPhone ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+img,video,canvas{max-width:100%}
+/* Escritorio: el menú lateral siempre cabe completo, sin barra */
+@media (min-width:1001px){
+  html{--kb:clamp(24px,calc((100vh - 250px)/13),44px)}
+  body nav>div{overflow:hidden!important;padding:8px 9px!important;gap:4px!important}
+  body nav>div>div:first-child{padding:0 0 6px!important}
+  body nav>div>div:nth-child(2){overflow:visible!important;flex:1 1 auto!important;min-height:0!important;gap:2px!important}
+  body nav button[id^="nav-"]{width:var(--kb)!important;height:var(--kb)!important;min-height:0!important;border-radius:10px!important}
+  body nav button[id^="nav-"] svg{width:calc(var(--kb)*.5)!important;height:calc(var(--kb)*.5)!important}
+  #kt-me{gap:4px!important;margin:4px auto 0!important}
+  #kt-me-av{width:calc(var(--kb)*.9)!important;height:calc(var(--kb)*.9)!important}
+  #kt-viewas{min-height:0!important;padding:2px 4px!important}
+}
+/* iPad y pantallas medianas: barra superior ajustada, sin deslizar */
+@media (max-width:1000px){
+  body nav>div{height:auto!important;min-height:54px;padding:4px 8px!important;flex-wrap:nowrap!important}
+  body nav>div>div:nth-child(2){overflow:visible!important;max-width:none!important;flex:1 1 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-evenly!important;gap:2px!important}
+  body nav button[id^="nav-"]{flex:1 1 0!important;min-width:0!important;max-width:56px!important;height:42px!important;padding:0 2px!important;justify-content:center!important;font-size:0!important}
+  body nav button[id^="nav-"] svg{width:22px!important;height:22px!important}
+  #kt-me{flex-direction:row!important;gap:6px!important;margin:0 0 0 6px!important;flex:none}
+  #kt-me-av{width:34px!important;height:34px!important}
+  #view-home,#view-rfq,#view-solicitud{padding-left:12px!important;padding-right:12px!important}
+}
+/* iPhone: barra inferior fija, contenido a todo el ancho */
+@media (max-width:600px){
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))!important}
+  body nav{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;z-index:90!important;padding-bottom:env(safe-area-inset-bottom)}
+  body nav>div{min-height:56px;padding:2px 4px!important;justify-content:center!important}
+  body nav>div>div:first-child{display:none!important}
+  body nav>div>div:nth-child(2){width:100%!important;max-width:100%!important}
+  body nav button[id^="nav-"]{max-width:none!important;height:44px!important}
+  body nav button[id^="nav-"] svg{width:20px!important;height:20px!important}
+  #kt-viewas span,#kt-me #offline-status{display:none!important}
+  #kt-me-av{width:30px!important;height:30px!important}
+  #compras-frame,#compras-host iframe{min-height:calc(100vh - 70px)}
+  h1{font-size:1.35rem!important}
+}
