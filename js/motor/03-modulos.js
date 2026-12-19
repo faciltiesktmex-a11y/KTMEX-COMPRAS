@@ -512,8 +512,9 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   let pdfLib = null;
   async function unz(b64){ const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const st = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(st).text(); }
   function runScript(txt){ const s = document.createElement('script'); s.textContent = '(function(){' + txt + '\n})();'; document.head.appendChild(s); s.remove(); }
-  async function loadPdfJs(){ if(pdfLib) return pdfLib; if(!window.KT_PDFJS) throw new Error('pdf.js'); runScript(await unz(window.KT_PDFJS.wk)); runScript(await unz(window.KT_PDFJS.lib)); pdfLib = globalThis.__pdfjsLib; if(!pdfLib) throw new Error('pdf.js'); return pdfLib; }
+  async function loadPdfJs(){ if(pdfLib) return pdfLib; if(globalThis.__pdfjsLib){ pdfLib=globalThis.__pdfjsLib; return pdfLib; } if(!window.KT_PDFJS) throw new Error('pdf.js'); runScript(await unz(window.KT_PDFJS.wk)); runScript(await unz(window.KT_PDFJS.lib)); pdfLib = globalThis.__pdfjsLib; if(!pdfLib) throw new Error('pdf.js'); return pdfLib; }
 
+  window.__kxPdfLib = loadPdfJs;   /* V4.0.5: el visor de anexos del RFQ también dibuja los PDF con pdf.js */
   alOpenPdf = async function(x, owner, k){
     const blob = await alFGet(owner + '|' + k); if(!blob){ toast(T3('Archivo no disponible en este navegador', 'File not available in this browser'), true); return; }
     const d = AL_DOCS.find(z => z.k === k), fname = (x && x.docs && x.docs[k] && x.docs[k].file && x.docs[k].file.name) || (k + '.pdf'), title = alDocName(d).split(' / ')[0];
@@ -1372,10 +1373,12 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
     const o=new Map(ORIG.lines.map(l=>[l.id,l]));
     return ORIG.lines.filter(l=>l.dept!=='FC').concat(FY27.lines.map(it=>Object.assign({cc:'C2020',div:'AF10',loc:'LOC0',sbu:'SCO0',main:'',sim:0},o.get(it.id)||{},{id:it.id,dept:'FC',acct:it.acct||(o.get(it.id)||{}).acct||'',desc:it.desc,type:it.type,vendor:it.vendor,plan:it.plan.slice(),real:it.real.slice()})));
   }
+  window.__kxBudFY=()=>FYL||(FY27?FY27.fy:null);   /* V4.0.5: año del presupuesto para el dashboard de gastos */
   const rb0=renderBudget;
   renderBudget=function(){
     rb0.apply(this,arguments);
     const ph=document.querySelector('#main .page-h'); if(!ph) return;
+    try{ const pp=profile(); if(!(pp&&(pp.admin||(pp.roles||[]).indexOf('padm')>=0))) return; }catch(e){ return; }   /* V4.0.5: el Excel de presupuesto (compartido para todos) solo lo cargan ADMIN y Administración de Compras */
     const sv=guardado(), box=document.createElement('div'); box.id='bxl'; box.style.cssText='flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px';
     const b=(id,t,cls)=>`<button type="button" class="btn ${cls||''}" id="${id}" style="font-size:.78rem;padding:7px 12px">${t}</button>`;
     box.innerHTML=b('bxl-load','📂 '+L3('Load Excel','Cargar Excel',"Excel読込"))+
@@ -2083,14 +2086,15 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
     const sc=host.querySelector('.kx-scroll'), stg=host.querySelector('.kx-stage'), c=host.querySelector('.kx-c'), cv=host.querySelector('.kx-ann');
     const fitW=()=>{ let w=Math.max(260,Math.min(full?1200:2000,sc.clientWidth-(full?24:4))); if(false&&!full&&doc.kind!=='pdf'&&doc.key!=='ringi'&&window.innerWidth>900&&stg.clientWidth>60&&stg.clientHeight>60){ const ar=stg.clientHeight/stg.clientWidth, hh=sc.clientHeight-22; if(hh>120) w=Math.max(260,Math.min(w,Math.floor(hh/ar))); } return w; };
     const layout=()=>{ const z=KX.z[doc.key]||1, w=Math.round(fitW()*z); stg.style.width=w+'px';
-      if(doc.kind==='sheet'){ const BW=doc.key==='alta'&&typeof ALV!=='undefined'?ALV.W:1200; c.style.width=BW+'px'; c.style.zoom=(w/BW); } else if(doc.kind==='pdf'){ const em=c.querySelector('embed'); if(em) em.style.height=(window.innerWidth>900&&!full?Math.max(320,sc.clientHeight-20):Math.round(w*1.3))+'px'; }
+      if(doc.kind==='sheet'){ const BW=doc.key==='alta'&&typeof ALV!=='undefined'?ALV.W:1200; c.style.width=BW+'px'; c.style.zoom=(w/BW); } else if(doc.kind==='pdf'){ if(c._pdfDraw){ clearTimeout(c._pdfT); c._pdfT=setTimeout(()=>c._pdfDraw(),220); } else { const em=c.querySelector('embed'); if(em) em.style.height=(window.innerWidth>900&&!full?Math.max(320,sc.clientHeight-20):Math.round(w*1.3))+'px'; } }
       const W=stg.clientWidth, H=stg.clientHeight; if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; cv.style.width=W+'px'; cv.style.height=H+'px'; } adraw(cv,q,doc.key); };
     host._layout=layout;
     if(doc.kind==='sheet') c.innerHTML=doc.key==='alta'?(window.__kxAltaSheet?window.__kxAltaSheet(r.rfq):''):doc.key==='ringi'?(window.__kxRingiSheet?window.__kxRingiSheet(r):''):doc.key==='rfq'?rfqHTML(r):sheetHTML(r);
     else if(doc.kind==='file') c.innerHTML=`<div class="kx-file">📎 ${E(doc.title)}<br><small>${A('No preview for this file type.','Sin vista previa para este tipo de archivo.','このファイル形式はプレビューできません。')}</small></div>`;
     else { c.innerHTML=`<div class="kx-file"><small>${A('Loading…','Cargando…','読み込み中…')}</small></div>`;
       attSrc(doc.att).then(o=>{ if(!o){ c.innerHTML=`<div class="kx-file">${E(doc.title)}<br><small>${A('The file is not available in this browser.','El archivo no está disponible en este navegador.','このブラウザではファイルを利用できません。')}</small></div>`; return; }
-        c.innerHTML=doc.kind==='img'?`<img src="${o.url}" alt="${E(doc.title)}" style="width:100%;display:block">`:`<embed src="${o.url}" type="application/pdf" style="width:100%;display:block">`;
+        if(doc.kind==='pdf'){ pdfPaginas(c,o.url,()=>stg.clientWidth||fitW()).then(()=>layout()).catch(()=>{ c._pdfDraw=null; c.innerHTML=`<embed src="${o.url}" type="application/pdf" style="width:100%;display:block">`; layout(); }); return; }
+        c.innerHTML=`<img src="${o.url}" alt="${E(doc.title)}" style="width:100%;display:block">`;
         const im=c.querySelector('img'); if(im&&!im.complete) im.onload=layout; layout(); }); }
     try{ new ResizeObserver(()=>{ const W=stg.clientWidth,H=stg.clientHeight; if(cv.width!==W||cv.height!==H) layout(); }).observe(stg); new ResizeObserver(()=>layout()).observe(sc); }catch(e){}
     window.addEventListener('resize',()=>{ if(host.isConnected) layout(); });
@@ -2108,6 +2112,26 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
     const up=()=>{ if(cur){ cur=null; kxSync(); } }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
     sc.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); zoom(doc.key,e.deltaY<0?1.15:1/1.15); },{passive:false});
     applyTool(); requestAnimationFrame(layout);
+  }
+  /* V4.0.5 · PDF anexo dibujado página por página con pdf.js. Antes era el visor del navegador (<embed>): al hacer
+     zoom el visor se ensanchaba y el documento quedaba fuera de la vista. Ahora el zoom agranda las páginas como una
+     imagen (se pueden anotar encima) y se vuelven a dibujar con más resolución cuando hace falta. */
+  async function pdfPaginas(c,url,anchoFn){
+    const lib=globalThis.__pdfjsLib||(window.__kxPdfLib&&await window.__kxPdfLib()); if(!lib) throw new Error('pdf.js');
+    const buf=await (await fetch(url)).arrayBuffer(), pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise, pags=[];
+    c.innerHTML='';
+    for(let i=1;i<=Math.min(pdf.numPages,80);i++){ const pg=await pdf.getPage(i), v1=pg.getViewport({scale:1}), cv=document.createElement('canvas');
+      cv.className='kx-pg'; cv.width=Math.round(v1.width); cv.height=Math.round(v1.height);
+      cv.style.cssText='width:100%;display:block;margin:0 0 10px;background:#fff;box-shadow:0 1px 4px rgba(15,35,70,.18)'; c.appendChild(cv); pags.push({pg,cv,res:0}); }
+    let corriendo=false, otra=false;
+    const dibujar=async()=>{ if(corriendo){ otra=true; return; } corriendo=true;
+      try{ const meta=Math.min(4200,Math.max(600,Math.round(anchoFn()*(window.devicePixelRatio||1))));
+        for(const p of pags){ if(p.res>=meta*0.92&&p.res<=meta*1.6) continue; const v1=p.pg.getViewport({scale:1}), vp=p.pg.getViewport({scale:meta/v1.width});
+          const tmp=document.createElement('canvas'); tmp.width=Math.round(vp.width); tmp.height=Math.round(vp.height);
+          await p.pg.render({canvasContext:tmp.getContext('2d'),viewport:vp}).promise;
+          p.cv.width=tmp.width; p.cv.height=tmp.height; p.cv.getContext('2d').drawImage(tmp,0,0); p.res=meta; } }
+      finally{ corriendo=false; if(otra){ otra=false; dibujar(); } } };
+    c._pdfDraw=dibujar; await dibujar();
   }
   function zoom(key,f){ KX.z[key]=Math.min(5,Math.max(.4,(f===0?1:(KX.z[key]||1)*f))); document.querySelectorAll('.kx-v[data-key="'+key+'"]').forEach(h=>h._layout&&h._layout()); }
   function mountAll(r){ const ds=docs(r); document.querySelectorAll('[data-kxdoc]').forEach(h=>{ const d=ds.find(x=>x.key===h.dataset.kxdoc); if(d) build(h,d,r,false); }); }

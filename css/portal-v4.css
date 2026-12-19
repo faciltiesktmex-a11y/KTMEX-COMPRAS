@@ -44,3 +44,6 @@
 #kt-entrando .kt-ent-box{display:flex;align-items:center;gap:12px;padding:18px 24px;border-radius:14px;background:#fff;border:1px solid #E2E8F0;box-shadow:0 12px 32px rgba(15,35,70,.12);color:#0F172A;font:600 .95rem system-ui,sans-serif}
 #kt-entrando .kt-ent-box i{color:#287bd4;font-size:1.1rem}
 body.kx-entrando #view-home,body.kx-entrando #kxd{visibility:hidden}
+
+/* V4.0.5 · título de la ventana solo para lectores de pantalla (ya no hay barra fija arriba) */
+.kt-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

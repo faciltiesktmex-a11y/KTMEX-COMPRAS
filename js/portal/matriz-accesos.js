@@ -84,7 +84,7 @@ function norm(d){var b=DEF();if(!d||typeof d!=='object')return b;
 var A=DEF(),W=null,db=null,isOwnerSrv=null,dirty=false;
 window.__ktAccV=0;
 /* ---------- usuarios ---------- */
-function users(){var L=[];try{L=KTP.directory().map(function(u){var p=u.pos||'';return {g:(u.roles||[]).some(function(r){return /^(buy|pur|padm|bm)/.test(r);})?1:0,id:u.username,name:u.name,role:[p,p,p],roles:u.roles||[],admin:!!u.admin};});}catch(e){}return L;}
+function users(){var L=[];try{L=KTP.directory().map(function(u){var p=u.pos||'';return {g:(u.roles||[]).some(function(r){return /^(buy|pur|padm|bm)/.test(r);})?1:0,id:u.username,name:u.name,role:(p&&KTP.posTr?KTP.posTr(p):[p,p,p]),roles:u.roles||[],admin:!!u.admin};});}catch(e){}return L;}
 function T(x){try{return (typeof uiText==='function')?uiText(x):x;}catch(e){return x;}}
 function curLang(){try{return (typeof LANG!=='undefined'&&LANG)||'es';}catch(e){return 'es';}}
 function roleL(u){var r=u.role||[],i=curLang()==='en'?0:(curLang()==='ja'?2:1);return T(r[i]||r[1]||r[0]||'');}
@@ -331,7 +331,7 @@ function saveAll(){
  var d=clone(W);d.rev=(A.rev||0)+1;
  KTP.call('cmpAccSave',{data:d}).then(function(r){A=norm(r.data);W=null;dirty=false;window.__ktAccV++;render();window.dispatchEvent(new Event('ktacc'));KTP.toast(T('Matriz guardada'),'ok');})
   .catch(function(e){alert(T('No se guardó')+': '+((e&&e.message)||''));});}
-function open(){css();close();
+function open(){if(!(window.KTP&&KTP.canAdmin()))return;css();close();
  elOv=h('div',{id:'kt-acc-ov',onclick:function(e){if(e.target===elOv)close();}});
  var box=h('div',{class:'kacc'});
  elBan=h('div',{class:'kacc-ban'});elBd=h('div',{class:'kacc-bd'});
@@ -352,7 +352,7 @@ window.ktAccOpen_=open;
 (function(){var sl=window.setLanguage;if(typeof sl!=='function'||sl.__kacc)return;var w=function(){var r=sl.apply(this,arguments);try{if(elOv)render();}catch(e){}return r;};w.__kacc=1;window.setLanguage=w;})();
 /* ---------- entrada en Home ---------- */
 function pill(){try{var hero=document.getElementById('kxh-hero');if(!hero)return;var p=document.getElementById('kacc-pill');
-  var logged=!!SESSION;
+  var logged=!!SESSION&&!!(window.KTP&&KTP.canAdmin());   /* V4.0.5: solo la administración (ADMIN o Administración de Compras) ve y descarga la matriz */
   if(!logged){if(p)p.remove();return;}
   if(!p){css();p=h('button',{id:'kacc-pill',class:'kacc-pill',type:'button',onclick:open},['🔐 Matriz de accesos']);if(getComputedStyle(hero).position==='static')hero.style.position='relative';hero.appendChild(p);}}catch(e){}}
 setInterval(pill,900);
@@ -366,5 +366,5 @@ connect();
 })();
 
 ;(function(){function f(){try{var fr=document.getElementById('compras-frame'),d=fr&&fr.contentDocument;if(!d||!window.ktAccHas_)return;
- [['cot','sol'],['rfq','rfq']].forEach(function(p){var ok=window.ktAccHas_(p[1],'N2')&&!(window.ktBuyerNow_&&window.ktBuyerNow_());Array.prototype.forEach.call(d.querySelectorAll('[data-kxnew='+p[0]+']'),function(e){var v=ok?'':'none';if(e.style.display!==v)e.style.setProperty('display',v,ok?'':'important');if(ok)e.style.removeProperty('display');});});}catch(e){}}
+ [['cot','sol'],['rfq','rfq']].forEach(function(p){var ok=!!(window.kxPuedeSolicitar_&&window.kxPuedeSolicitar_());Array.prototype.forEach.call(d.querySelectorAll('[data-kxnew='+p[0]+']'),function(e){var v=ok?'':'none';if(e.style.display!==v)e.style.setProperty('display',v,ok?'':'important');if(ok)e.style.removeProperty('display');});});}catch(e){}}
  setInterval(f,700);})();

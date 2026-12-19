@@ -997,7 +997,7 @@ function renderHeader(){
     $('#skinSel').innerHTML = THEMES.map(opt).join('');
     applyTheme();
     $('#asof').textContent = t('app.asof',{m:mName(CUR_M), fx:nf(1).format(FX)});
-    $('#foot').innerHTML = `<span>${t('misc.demoNote')}</span><span>${esc(D.meta.source)} · Estructuras de Dimensiones Financieras D365</span>`;
+    $('#foot').innerHTML = `<span>${t('misc.demoNote')}</span><span>${esc(D.meta.source)} · ${['D365 Financial Dimension Structures','Estructuras de Dimensiones Financieras D365','D365財務ディメンション構成'][LIDX[S.lang]]}</span>`;
     const pg = g => visProfiles().filter(p=>p.grp===g).map(p=>{ const n = inboxFor(p).length; return `<option value="${p.id}" ${p.id===S.profile?'selected':''}>${esc(p.name)} — ${esc(p.role[LIDX[S.lang]])}${n?` (${n})`:''}</option>`; }).join('');
     $('#profileSel').innerHTML = ['req','area','buy','pur','padm','flw','ringi','reqo'].map(g=>{ const o=pg(g); return o?`<optgroup label="${esc(t('pg.'+g))}">${o}</optgroup>`:''; }).join('');
     $$('.tab').forEach(b => { const on = b.dataset.tab===S.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -1028,7 +1028,7 @@ function render(){
     if(S.tab==='gest' && H.renderGest) H.renderGest();
     else {
       if(H.altaTab) H.altaTab();                                                  /* altas de proveedor */
-      ({new:renderNew, rfq:renderRfq, mine:renderMine, inbox:renderInbox, budget:renderBudget, dash:renderDash, bdash:renderBd, hub:renderHub, alta:renderAlta})[S.tab]();
+      ({new:renderNew, rfq:renderRfq, mine:renderMine, inbox:renderInbox, budget:renderBudget, dash:renderDash, bdash:renderBd, hub:renderHub, alta:renderAlta, fdash:()=>(window.renderFDash||renderInbox)()})[S.tab]();   /* V4.0.5: fdash = gastos e inversiones */
       hubBackBtn();
     }
     if(H.afterView) H.afterView();                                                /* formulario por secciones */
@@ -1491,7 +1491,7 @@ window.addEventListener('message', e => {   /* V3.0: el portal solo cambia idiom
   else if(m.tipo==='cmp-goto'){   /* V4.0.3: el portal reutiliza el motor; cada ventana abre como recién cargada */
     try{ const ov=document.getElementById('ov'); if(ov) ov.hidden=true; }catch(e){}
     S.active=null; BD.pend=null; BD.only=null; delete BD.scope;
-    hostInit({tab:m.tab, sec:m.sec||null}); try{ window.scrollTo(0,0); const mn=document.getElementById('main'); if(mn) mn.scrollTop=0; }catch(e){} }
+    hostInit({tab:m.tab, sec:m.sec||null, lang:m.lang}); try{ window.scrollTo(0,0); const mn=document.getElementById('main'); if(mn) mn.scrollTop=0; }catch(e){} }
 });
 
 /* ---- Bandeja: el Ringi se firma aquí; el RFQ/Bench Mark, en el portal ---- */

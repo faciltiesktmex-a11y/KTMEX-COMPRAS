@@ -176,6 +176,7 @@ const KTP = (function () {
   const MODS = {
     'new': { t: ['Requerimiento de compra', 'Purchase requisition', '購買依頼'] },
     'new:cot': { t: ['Solicitud de cotizaciones', 'Quotation requests', '見積依頼'] },
+    fdash: { t: ['Dashboard de gastos e inversiones', 'Spending and investment dashboard', '費用・投資ダッシュボード'] },
     rfq: { t: ['RFQ · Benchmark · Ringi', 'RFQ · Benchmark · Ringi', 'RFQ・ベンチマーク・稟議'] },
     inbox: { t: ['Bandeja de entrada', 'Inbox', '受信トレイ'] }, 'inbox:cot': { t: ['Cotizaciones', 'Quotations', '見積'] },
     mine: { t: ['Mis solicitudes y órdenes', 'My requests and orders', '自分の依頼と発注'] }, 'mine:rdash': { t: ['Dashboard', 'Dashboard', 'ダッシュボード'] },
@@ -190,7 +191,7 @@ const KTP = (function () {
   /* V4.0.3 · Un solo motor por sesión. Antes cada ventana recargaba el motor completo (≈4 MB de código) y volvía a pedir
      todos los datos al servidor; ahora el motor se carga una vez (en segundo plano después de entrar) y las ventanas
      solo cambian de pestaña dentro de él. Al cambiar de ventana pide al servidor únicamente lo que cambió. */
-  const ENGINE_URL = 'compras-app.html?v=4.0.3';
+  const ENGINE_URL = 'compras-app.html?v=4.0.5';
   function loadEngine(want) {
     const f = $('compras-frame'); if (!f || !SESSION) return;
     st.frameUser = SESSION.user.username; st.frameReady = false; st.initSent = false; st.gotoAfter = null;
@@ -215,7 +216,7 @@ const KTP = (function () {
       showView('compra');
       measure();
       if (!engineFor()) { $('compras-cargando').style.display = ''; loadEngine(want); return; }
-      if (st.frameReady) { $('compras-cargando').style.display = 'none'; post(Object.assign({ tipo: 'cmp-goto' }, want)); setTimeout(measure, 60); return; }
+      if (st.frameReady) { $('compras-cargando').style.display = 'none'; post(Object.assign({ tipo: 'cmp-goto', lang: LANG }, want)); setTimeout(measure, 60); return; }
       /* el motor todavía está cargando: abre esta ventana en cuanto termine */
       $('compras-cargando').style.display = '';
       if (st.initSent) st.gotoAfter = want; else st.pendingInit = want;
@@ -226,7 +227,7 @@ const KTP = (function () {
   function post(msg) { const f = $('compras-frame'); if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ app: 'compras-host' }, msg), '*'); }
   /* alto de la ventana: del encabezado hasta el borde inferior; en celular y iPad la barra lateral va abajo y se descuenta */
   function bottomBar() { const d = $('kxd'); if (!d) return 0; const r = d.getBoundingClientRect(); return (r.width > r.height && r.top > window.innerHeight / 2) ? Math.max(0, window.innerHeight - r.top + 4) : 0; }
-  function measure() { const f = $('compras-frame'), bar = $('compra-bar'); if (!f) return; const top = bar ? bar.getBoundingClientRect().bottom : 0; f.style.height = Math.max(320, window.innerHeight - top - bottomBar()) + 'px'; }
+  function measure() { const f = $('compras-frame'); if (!f) return; const top = Math.max(0, f.getBoundingClientRect().top);   /* V4.0.5: sin barra fija */ f.style.height = Math.max(320, window.innerHeight - top - bottomBar()) + 'px'; }
   window.addEventListener('resize', measure); window.addEventListener('orientationchange', () => setTimeout(measure, 250));
   window.addEventListener('message', async function (e) {
     const f = $('compras-frame'); if (!f || e.source !== f.contentWindow) return;
@@ -237,7 +238,7 @@ const KTP = (function () {
       post({ tipo: 'cmp-init', user: { nombre: SESSION.user.nombre, username: SESSION.user.username, rol: SESSION.user.rol }, sim: false, lang: LANG, tab: p.tab, sec: p.sec });
     } else if (m.tipo === 'cmp-ready') {
       st.frameReady = true; $('compras-cargando').style.display = 'none'; measure(); setTimeout(measure, 400);
-      if (st.gotoAfter) { post(Object.assign({ tipo: 'cmp-goto' }, st.gotoAfter)); st.gotoAfter = null; }
+      if (st.gotoAfter) { post(Object.assign({ tipo: 'cmp-goto', lang: LANG }, st.gotoAfter)); st.gotoAfter = null; }
     } else if (m.tipo === 'cmp-api') {
       const action = String(m.action || '');
       if (action.indexOf('cmp') !== 0 || action.indexOf('cmpAdm') === 0) { post({ tipo: 'cmp-api-res', rid: m.rid, ok: false, error: 'Acción no permitida' }); return; }
@@ -320,12 +321,69 @@ const KTP = (function () {
      siempre restituye el texto original (antes se quedaba el japonés o el inglés). */
   const ORIG = new WeakMap();
   function uiText(s) { const k = String(s == null ? '' : s); if (LANG === 'en') return window.EN_EXTRA[k] || k; if (LANG === 'ja') return window.JA_DICT[k] || window.EN_EXTRA[k] || k; return k; }
-  function trLine(o) { const k = o.trim(); if (!k) return o; const t = uiText(k); return t === k ? o : o.replace(k, t); }
+  function trLine(o) {
+    const k = o.trim(); if (!k) return o;
+    let t = uiText(k);
+    if (t === k && /\d/.test(k)) {   /* V4.0.4: textos con cifras («5 usuario(s)») contra las claves con {n} */
+      const nums = k.match(/\d+(?:[.,]\d+)*/g), pat = k.replace(/\d+(?:[.,]\d+)*/g, '{n}'), tp = uiText(pat);
+      if (tp !== pat) { let i = 0; t = tp.replace(/\{n\}/g, () => (nums[i++] != null ? nums[i - 1] : '')); }
+    }
+    return t === k ? o : o.replace(k, t);
+  }
+  /* V4.0.4 · Puesto capturado en la hoja → [en, es, ja] (mismo criterio que el motor de Compras) */
+  var POS_T = { 'especialista': ['Specialist', 'スペシャリスト'], 'comprador': ['Buyer', 'バイヤー'], 'compradora': ['Buyer', 'バイヤー'],
+    'ingeniero': ['Engineer', 'エンジニア'], 'ingeniera': ['Engineer', 'エンジニア'], 'gerente general': ['General Manager', 'ゼネラルマネージャー'],
+    'gerente senior': ['Senior Manager', 'シニアマネージャー'], 'gerente sr': ['Senior Manager', 'シニアマネージャー'], 'gerente': ['Manager', 'マネージャー'],
+    'subgerente': ['Assistant Manager', 'アシスタントマネージャー'], 'jefe': ['Head', '主任'], 'jefa': ['Head', '主任'], 'coordinador': ['Coordinator', 'コーディネーター'],
+    'coordinadora': ['Coordinator', 'コーディネーター'], 'analista': ['Analyst', 'アナリスト'], 'supervisor': ['Supervisor', 'スーパーバイザー'], 'supervisora': ['Supervisor', 'スーパーバイザー'],
+    'asistente': ['Assistant', 'アシスタント'], 'auxiliar': ['Assistant', 'アシスタント'], 'director': ['Director', 'ディレクター'], 'directora': ['Director', 'ディレクター'],
+    'presidente': ['President', '社長'], 'tesorero': ['Treasurer', '財務担当'], 'tesorera': ['Treasurer', '財務担当'], 'contador': ['Accountant', '会計担当'], 'contadora': ['Accountant', '会計担当'],
+    'técnico': ['Technician', '技術者'], 'técnica': ['Technician', '技術者'], 'practicante': ['Intern', 'インターン'], 'solicitante': ['Requester', '依頼者'], 'aprobador': ['Approver', '承認者'],
+    'administrador del sistema': ['System administrator', 'システム管理者'], 'administrador': ['Administrator', '管理者'] };
+  var AREA_T = { 'compras': ['Purchasing', '購買'], 'mantenimiento': ['Maintenance', '保全'], 'calidad': ['Quality', '品質'], 'producción': ['Production', '生産'], 'produccion': ['Production', '生産'],
+    'control de producción': ['Production Control', '生産管理'], 'almacén': ['Warehouse', '倉庫'], 'almacen': ['Warehouse', '倉庫'], 'recursos humanos': ['Human Resources', '人事'],
+    'finanzas': ['Finance', '財務'], 'contabilidad': ['Accounting', '経理'], 'ventas': ['Sales', '営業'], 'seguridad': ['Safety', '安全'], 'sistemas': ['IT', 'IT'], 'ingeniería': ['Engineering', '技術'],
+    'ingenieria': ['Engineering', '技術'], 'logística': ['Logistics', '物流'], 'logistica': ['Logistics', '物流'], 'facilities': ['Facilities', 'ファシリティ'], 'medio ambiente': ['Environment', '環境'] };
+  function posTr(pos) {
+    var es = String(pos || '').trim(), low = es.toLowerCase();
+    if (POS_T[low]) return [POS_T[low][0], es, POS_T[low][1]];
+    var title = null, rest = low;
+    Object.keys(POS_T).sort(function (a, b) { return b.length - a.length; }).some(function (k) { if (low === k || low.indexOf(k + ' ') === 0) { title = k; rest = low.slice(k.length).trim(); return true; } return false; });
+    if (!title) return [es, es, es];
+    rest = rest.replace(/^(de|del|de la|en)\s+/, '');
+    if (!rest) return [POS_T[title][0], es, POS_T[title][1]];
+    var area = AREA_T[rest], orig = es.slice(es.length - rest.length);
+    var aEn = area ? area[0] : orig, aJa = area ? area[1] : orig;
+    return [aEn + ' ' + POS_T[title][0], es, aJa + (area ? '' : ' ') + POS_T[title][1]];
+  }
+  /* V4.0.4: textos del Inicio que no venían en los diccionarios del ZIP */
+  let extrasN = -1;
+  function addExtras() {
+    if (!window.EN_EXTRA || !window.JA_DICT) return;
+    const n = Object.keys(window.JA_DICT).length + Object.keys(window.EN_EXTRA).length; if (n === extrasN) return;   /* se repite si otro componente agregó textos */
+    Object.assign(window.EN_EXTRA, { 'MÉXICO': 'MEXICO', 'JAPÓN': 'JAPAN' });
+    Object.assign(window.JA_DICT, { 'MÉXICO': 'メキシコ', 'JAPÓN': '日本' });
+    /* la Matriz de accesos ya no tiene cuenta master con nombre: sus textos dicen «Administración de Compras» */
+    [[window.EN_EXTRA, 'Purchasing administration'], [window.JA_DICT, '購買管理']].forEach(function (pair) {
+      const d = pair[0], nm = pair[1];
+      Object.keys(d).forEach(function (k) { if (k.indexOf('Pedro Loya Rocha') >= 0) { const nk = k.split('Pedro Loya Rocha').join('Administración de Compras'); if (!d[nk]) d[nk] = String(d[k]).split('Pedro Loya Rocha').join(nm); } });
+    });
+    extrasN = Object.keys(window.JA_DICT).length + Object.keys(window.EN_EXTRA).length;
+  }
+  /* V4.0.4: la Matriz de accesos se dibuja con textos en español; se traduce cada vez que cambia */
+  let accT = 0;
+  try {
+    new MutationObserver(function (ms) {
+      if (LANG === 'es') return;
+      if (!ms.some(m => { const t = m.target; return t && t.nodeType === 1 && (t.id === 'kt-acc-ov' || (t.closest && t.closest('#kt-acc-ov'))) || [].some.call(m.addedNodes, n => n.id === 'kt-acc-ov'); })) return;
+      clearTimeout(accT); accT = setTimeout(function () { const ov = document.getElementById('kt-acc-ov'); if (ov) applyLanguage(ov); }, 30);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
   function applyLanguage(root) {
-    root = root || document.body; if (!root) return;
+    root = root || document.body; if (!root) return; addExtras();
     document.documentElement.lang = LANG;
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
-      const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|IFRAME)$/.test(p.tagName) || p.closest('[data-notr],#kxd,#kt-acc-ov')) return NodeFilter.FILTER_REJECT;
+      const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|IFRAME)$/.test(p.tagName) || p.closest('[data-notr],#kxd')) return NodeFilter.FILTER_REJECT;
       return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
     const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
     nodes.forEach(n => {
@@ -333,6 +391,7 @@ const KTP = (function () {
       if (!rec || n.nodeValue !== rec.set) { rec = { o: n.nodeValue }; ORIG.set(n, rec); }
       const nv = trLine(rec.o); if (n.nodeValue !== nv) n.nodeValue = nv; rec.set = nv;
     });
+    root.querySelectorAll('#kt-acc-ov option').forEach(o => { if (o.dataset.ktO == null) o.dataset.ktO = o.text; const v = trLine(o.dataset.ktO); if (o.text !== v) o.text = v; });
     root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
       if (el.closest('#kxd,[data-notr]')) return;
       ['placeholder', 'title', 'aria-label'].forEach(a => {
@@ -347,7 +406,8 @@ const KTP = (function () {
     if (['es', 'en', 'ja'].indexOf(l) < 0) return;
     LANG = l; try { localStorage.setItem('ktmex_lang', l); } catch (e) {}
     applyLanguage(); paintAvisos();
-    if (!fromFrame) { try { const w = frameWin(); const b = w && w.document.querySelector('#langSeg [data-lang="' + l + '"]'); if (b) b.click(); } catch (e) {} }
+    /* V4.0.4: el motor de Compras queda cargado toda la sesión; se le avisa el idioma nuevo (antes solo lo recibía al cargar) */
+    if (!fromFrame && engineFor() && st.frameReady) post({ tipo: 'cmp-lang', lang: l });
     if (st.module) { const p = st.module.split('|'); $('compra-title').textContent = modTitle(p[0], p[1] || null); }
     fire('lang', l);
   }
@@ -387,7 +447,7 @@ const KTP = (function () {
   return { call, api: call, login, logout, enter, saveSession, showView, kxGate, ktBuyGo_, closeModule, preloadEngine, engineReady: () => engineFor() && st.frameReady, post, frameWin, me, roles, isAdmin, canAdmin,
     ktBuyerNow_, homeMode, directory, fotoDe_, paintRole, toggleNotif, markAllSeen, refreshAvisos, uiText, applyLanguage, setLanguage, toast, openModal, closeModal,
     passwordModal, pwdCheck, submitPassword, reloginSend, reloginClose, ktFlowOK_, flowRows, hasFlows,
-    ktAdminOpen_, on, fire, start, esc, L3, get boot() { return st.boot; } };
+    ktAdminOpen_, on, fire, start, esc, L3, lang: () => LANG, posTr, get boot() { return st.boot; } };
 })();
 
 /* ---------- nombres globales que usan los componentes del ZIP ---------- */
@@ -408,7 +468,11 @@ function ktBuyerNow_() { return KTP.ktBuyerNow_(); }
 function ktFlowOK_() { return KTP.ktFlowOK_(); }
 function ktAdminOpen_() { return KTP.ktAdminOpen_(); }
 function comprasPost_(m) { return KTP.post(m); }
-/* kxCotSol y kxRfqGo los define cotizaciones-menores.js */
+/* V4.0.5 · Las solicitudes -1K y los RFQ se crean solo en la bandeja de Compras (ya no hay ventana aparte).
+   Quien no tiene el privilegio «Solicitante» va a su bandeja (sección de solicitudes de cotización). */
+function kxPuedeSolicitar_() { try { return KTP.isAdmin() || KTP.roles().indexOf('req') >= 0; } catch (e) { return false; } }
+function kxCotSol() { KTP.kxGate(function () { if (kxPuedeSolicitar_()) KTP.ktBuyGo_('new', 'cot'); else KTP.ktBuyGo_('inbox', 'cot'); }); }
+function kxRfqGo() { KTP.kxGate(function () { if (kxPuedeSolicitar_()) KTP.ktBuyGo_('new', 'rfq'); else KTP.ktBuyGo_('inbox'); }); }
 function submitPasswordChange() { return KTP.submitPassword(); }
 function pwdCheckStrength_() { return KTP.pwdCheck(); }
 function reloginEnviar_() { return KTP.reloginSend(); }
@@ -418,13 +482,13 @@ window.kxGate = function (f) { return KTP.kxGate(f); };
 window.KTP = KTP;
 
 /* =====================================================================
-   Documentos compartidos del portal (en Google Sheets): solicitudes de
-   cotización menores a 1K y globos de comentarios. Se guardan como listas
+   Documentos compartidos del portal (en Google Sheets): globos de
+   comentarios. Se guardan como listas
    de registros con id; si dos personas guardan a la vez, se combinan
    registro por registro (nadie pierde lo suyo).
    ===================================================================== */
 const KTS = (function () {
-  const KEYS = ['ktmex-cotsol-v1', 'ktmex.cmt.v1'];
+  const KEYS = ['ktmex.cmt.v1'];   /* V4.0.5: sin 'ktmex-cotsol-v1' (ventana vieja de -1K retirada) */
   const st = {}; KEYS.forEach(k => st[k] = { v: 0, str: null, busy: false, again: null });
   const idOf = x => x && (x.id || x.k || x.uid);
   const listOf = o => Array.isArray(o) ? o : (o && Array.isArray(o.items) ? o.items : null);

@@ -1,5 +1,5 @@
 {
- "version": "4.0.3",
+ "version": "4.0.5",
  "archivos": [
   {
    "path": "assets/formatos-oficiales.b64",
@@ -35,7 +35,7 @@
   },
   {
    "path": "css/portal-v4.css",
-   "bytes": 3738
+   "bytes": 3980
   },
   {
    "path": "css/portal/01-base.css",
@@ -87,15 +87,15 @@
   },
   {
    "path": "index.html",
-   "bytes": 145658
+   "bytes": 145407
   },
   {
    "path": "js/core/admin.js",
-   "bytes": 31266
+   "bytes": 45041
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 42180
+   "bytes": 50714
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -103,11 +103,11 @@
   },
   {
    "path": "js/motor/02-nucleo.js",
-   "bytes": 2144887
+   "bytes": 2145091
   },
   {
    "path": "js/motor/03-modulos.js",
-   "bytes": 1081302
+   "bytes": 1083951
   },
   {
    "path": "js/motor/04-rfq-facturas.js",
@@ -135,7 +135,7 @@
   },
   {
    "path": "js/motor/10-personalizacion.js",
-   "bytes": 24613
+   "bytes": 24533
   },
   {
    "path": "js/motor/11-visor.js",
@@ -144,6 +144,10 @@
   {
    "path": "js/motor/12-arranque.js",
    "bytes": 364
+  },
+  {
+   "path": "js/motor/13-gastos.js",
+   "bytes": 30624
   },
   {
    "path": "js/portal/autoria.js",
@@ -155,15 +159,11 @@
   },
   {
    "path": "js/portal/barra-lateral.js",
-   "bytes": 19410
+   "bytes": 19498
   },
   {
    "path": "js/portal/comentarios.js",
    "bytes": 15882
-  },
-  {
-   "path": "js/portal/cotizaciones-menores.js",
-   "bytes": 88017
   },
   {
    "path": "js/portal/cursor.js",
@@ -179,19 +179,19 @@
   },
   {
    "path": "js/portal/matriz-accesos.js",
-   "bytes": 36747
+   "bytes": 36932
   },
   {
    "path": "js/portal/mosaicos-inicio.js",
-   "bytes": 5132
+   "bytes": 5126
   },
   {
    "path": "js/portal/novedades.js",
-   "bytes": 21232
+   "bytes": 23835
   },
   {
    "path": "js/portal/nucleo.js",
-   "bytes": 33617
+   "bytes": 40165
   },
   {
    "path": "js/portal/personalizar-ventana.js",
@@ -199,15 +199,11 @@
   },
   {
    "path": "js/portal/selector-fechas.js",
-   "bytes": 9560
+   "bytes": 9589
   },
   {
    "path": "js/portal/tema.js",
    "bytes": 36381
-  },
-  {
-   "path": "js/portal/visor-fotos.js",
-   "bytes": 1924
   },
   {
    "path": "js/portal/vista-dispositivo.js",
@@ -273,5 +269,9 @@
    "path": "windows/solicitudes.html",
    "bytes": 1201
   }
+ ],
+ "eliminar_del_repositorio": [
+  "js/portal/cotizaciones-menores.js",
+  "js/portal/visor-fotos.js"
  ]
 }

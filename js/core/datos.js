@@ -11,8 +11,11 @@
 
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
-    '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '12-arranque'];
-  var ENGINE_VER = 'v4.0.3';
+    '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '13-gastos', '12-arranque'];   /* V4.0.5: 13-gastos antes del primer render */
+  var ENGINE_VER = 'v4.0.5';
+  /* V4.0.4 · Idioma de los mensajes propios de esta capa (portada de carga, estado de guardado, avisos) */
+  function LG() { try { if (typeof S !== 'undefined' && S && S.lang) return S.lang; } catch (e) { } try { return (initMsg && initMsg.lang) || window.parent.localStorage.getItem('ktmex_lang') || 'es'; } catch (e) { return 'es'; } }
+  function Lx(es, en, ja) { var l = LG(); return l === 'en' ? en : l === 'ja' ? ja : es; }
 
   /* Claves de localStorage que pasan a ser datos compartidos del servidor. */
   var MAIN_KEY = 'ktmex-fac-portal-v1';
@@ -39,7 +42,7 @@
   var cover = document.createElement('div');
   cover.id = 'cmp-cover';
   cover.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f5f7fa;font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#1e3a5f';
-  cover.innerHTML = '<div style="text-align:center;max-width:420px;padding:24px"><div id="cmp-cover-t" style="font-weight:700;margin-bottom:6px">Cargando Compras…</div><div id="cmp-cover-s" style="color:#64748b;font-size:13px">Conectando con el servidor</div></div>';
+  cover.innerHTML = '<div style="text-align:center;max-width:420px;padding:24px"><div id="cmp-cover-t" style="font-weight:700;margin-bottom:6px">' + Lx('Cargando Compras…', 'Loading Purchasing…', '購買を読み込み中…') + '</div><div id="cmp-cover-s" style="color:#64748b;font-size:13px">' + Lx('Conectando con el servidor', 'Connecting to the server', 'サーバーに接続中') + '</div></div>';
   function coverMsg(t, s, retry) {
     if (!cover.parentNode) document.documentElement.appendChild(cover);
     document.getElementById('cmp-cover-t').textContent = t;
@@ -57,7 +60,7 @@
     return new Promise(function (res, rej) {
       var id = ++rid; pend[id] = { res: res, rej: rej };
       toPortal({ tipo: 'cmp-api', rid: id, action: action, payload: payload || {} });
-      setTimeout(function () { if (pend[id]) { delete pend[id]; rej(new Error('El portal no respondió.')); } }, 120000);
+      setTimeout(function () { if (pend[id]) { delete pend[id]; rej(new Error(Lx('El portal no respondió.', 'The portal did not respond.', 'ポータルが応答しませんでした。'))); } }, 120000);
     });
   }
   CMP.api = api;
@@ -67,11 +70,12 @@
     if (m.app !== 'compras-host') return;
     if (m.tipo === 'cmp-api-res') { var p = pend[m.rid]; if (p) { delete pend[m.rid]; if (m.ok) p.res(m.data); else p.rej(new Error(m.error || 'Error del servidor')); } }
     else if (m.tipo === 'cmp-init' && !initMsg) { if (probeSent) { initMsg = m; healOldPortal(); return; } initMsg = m; boot(); }
-    else if (m.tipo === 'cmp-goto' && CMP.ready) { setTimeout(pull, 0); }   /* V4.0.3: al cambiar de ventana se piden los cambios al servidor */
+    else if (m.tipo === 'cmp-goto' && CMP.ready) { setTimeout(pull, 0); }
+    else if (m.tipo === 'cmp-lang') { setTimeout(function () { try { var b = document.getElementById('cmp-sync'); if (b) setStatus(status, b.title, lastPV); var h = document.getElementById('cmp-home-t'); if (h) h.textContent = Lx('Inicio', 'Home', 'ホーム'); } catch (e) { } }, 0); }   /* V4.0.3: al cambiar de ventana se piden los cambios al servidor */
   });
 
   if (!HOSTED) {
-    coverMsg('Abra Compras desde el portal', 'Este módulo necesita la sesión del portal KTMEX para cargar los datos reales.');
+    coverMsg(Lx('Abra Compras desde el portal', 'Open Purchasing from the portal', 'ポータルから購買を開いてください'), Lx('Este módulo necesita la sesión del portal KTMEX para cargar los datos reales.', 'This module needs the KTMEX portal session to load the real data.', 'このモジュールは実データを読み込むためにKTMEXポータルのセッションが必要です。'));
     return;
   }
   toPortal({ tipo: 'cmp-boot' });
@@ -82,14 +86,14 @@
   setTimeout(function () {
     if (initMsg) return;
     probeSent = true; toPortal({ tipo: 'cmp-ready' });
-    setTimeout(function () { if (!initMsg) coverMsg('El portal no respondió', 'Recargue la página con Ctrl+F5. Si continúa, cierre sesión y vuelva a entrar.', true); }, 7000);
+    setTimeout(function () { if (!initMsg) coverMsg(Lx('El portal no respondió', 'The portal did not respond', 'ポータルが応答しませんでした'), Lx('Recargue la página con Ctrl+F5. Si continúa, cierre sesión y vuelva a entrar.', 'Reload the page with Ctrl+F5. If it continues, sign out and sign in again.', 'Ctrl+F5でページを再読み込みしてください。続く場合はログアウトして再度ログインしてください。'), true); }, 7000);
   }, 4000);
   function healOldPortal() {
     var KEYH = 'cmp-heal-' + ENGINE_VER, top = window.top, done = false;
     try { done = top.sessionStorage.getItem(KEYH) === '1'; } catch (e) { }
-    if (done) { coverMsg('El portal abierto es de una versión anterior', 'Vuelva a subir index.html de esta versión al repositorio, espere la publicación y presione Ctrl+F5.', true); return; }
+    if (done) { coverMsg(Lx('El portal abierto es de una versión anterior', 'The open portal is from an earlier version', '開いているポータルは旧バージョンです'), Lx('Vuelva a subir index.html de esta versión al repositorio, espere la publicación y presione Ctrl+F5.', 'Upload this version of index.html to the repository again, wait for it to publish and press Ctrl+F5.', 'このバージョンのindex.htmlをリポジトリに再アップロードし、公開後にCtrl+F5を押してください。'), true); return; }
     try { top.sessionStorage.setItem(KEYH, '1'); } catch (e) { }
-    coverMsg('Actualizando el portal…', 'El navegador tenía guardada una versión anterior. Tendrá que iniciar sesión de nuevo.');
+    coverMsg(Lx('Actualizando el portal…', 'Updating the portal…', 'ポータルを更新中…'), Lx('El navegador tenía guardada una versión anterior. Tendrá que iniciar sesión de nuevo.', 'The browser had an earlier version saved. You will need to sign in again.', 'ブラウザに旧バージョンが保存されていました。再度ログインしてください。'));
     var clean = [];
     try { if (navigator.serviceWorker) clean.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) { }
     try { if (window.caches) clean.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) { }
@@ -181,13 +185,41 @@
      Al apagar el interruptor en Code.gs vuelve a tener solo los roles de su perfil. */
   var ALL_ROLES = ['req', 'pur', 'buy', 'padm', 'relMgr', 'bmStaff', 'bmSp', 'bmMgr', 'bmSr', 'rgAccFa', 'rgAccBudget', 'rgAccAmgr',
     'rgTreasurer', 'rgPresident', 'sp1', 'sp2', 'mgr', 'rgAmgr', 'rgMgr', 'rgPurchase', 'rgSmgr', 'rgGm'];
+  /* V4.0.4 · Puesto capturado en la hoja (en español) → [en, es, ja]. Se traducen los puestos y áreas comunes;
+     lo que no se reconoce (nombres propios, áreas como «Facilities») se deja igual. */
+  var POS_T = { 'especialista': ['Specialist', 'スペシャリスト'], 'comprador': ['Buyer', 'バイヤー'], 'compradora': ['Buyer', 'バイヤー'],
+    'ingeniero': ['Engineer', 'エンジニア'], 'ingeniera': ['Engineer', 'エンジニア'], 'gerente general': ['General Manager', 'ゼネラルマネージャー'],
+    'gerente senior': ['Senior Manager', 'シニアマネージャー'], 'gerente sr': ['Senior Manager', 'シニアマネージャー'], 'gerente': ['Manager', 'マネージャー'],
+    'subgerente': ['Assistant Manager', 'アシスタントマネージャー'], 'jefe': ['Head', '主任'], 'jefa': ['Head', '主任'], 'coordinador': ['Coordinator', 'コーディネーター'],
+    'coordinadora': ['Coordinator', 'コーディネーター'], 'analista': ['Analyst', 'アナリスト'], 'supervisor': ['Supervisor', 'スーパーバイザー'], 'supervisora': ['Supervisor', 'スーパーバイザー'],
+    'asistente': ['Assistant', 'アシスタント'], 'auxiliar': ['Assistant', 'アシスタント'], 'director': ['Director', 'ディレクター'], 'directora': ['Director', 'ディレクター'],
+    'presidente': ['President', '社長'], 'tesorero': ['Treasurer', '財務担当'], 'tesorera': ['Treasurer', '財務担当'], 'contador': ['Accountant', '会計担当'], 'contadora': ['Accountant', '会計担当'],
+    'técnico': ['Technician', '技術者'], 'técnica': ['Technician', '技術者'], 'practicante': ['Intern', 'インターン'], 'solicitante': ['Requester', '依頼者'], 'aprobador': ['Approver', '承認者'],
+    'administrador del sistema': ['System administrator', 'システム管理者'], 'administrador': ['Administrator', '管理者'] };
+  var AREA_T = { 'compras': ['Purchasing', '購買'], 'mantenimiento': ['Maintenance', '保全'], 'calidad': ['Quality', '品質'], 'producción': ['Production', '生産'], 'produccion': ['Production', '生産'],
+    'control de producción': ['Production Control', '生産管理'], 'almacén': ['Warehouse', '倉庫'], 'almacen': ['Warehouse', '倉庫'], 'recursos humanos': ['Human Resources', '人事'],
+    'finanzas': ['Finance', '財務'], 'contabilidad': ['Accounting', '経理'], 'ventas': ['Sales', '営業'], 'seguridad': ['Safety', '安全'], 'sistemas': ['IT', 'IT'], 'ingeniería': ['Engineering', '技術'],
+    'ingenieria': ['Engineering', '技術'], 'logística': ['Logistics', '物流'], 'logistica': ['Logistics', '物流'], 'facilities': ['Facilities', 'ファシリティ'], 'medio ambiente': ['Environment', '環境'] };
+  function posTr(pos) {
+    var es = String(pos || '').trim(), low = es.toLowerCase();
+    if (POS_T[low]) return [POS_T[low][0], es, POS_T[low][1]];
+    var title = null, rest = low;
+    Object.keys(POS_T).sort(function (a, b) { return b.length - a.length; }).some(function (k) { if (low === k || low.indexOf(k + ' ') === 0) { title = k; rest = low.slice(k.length).trim(); return true; } return false; });
+    if (!title) return [es, es, es];
+    rest = rest.replace(/^(de|del|de la|en)\s+/, '');
+    if (!rest) return [POS_T[title][0], es, POS_T[title][1]];
+    var area = AREA_T[rest], orig = es.slice(es.length - rest.length);
+    var aEn = area ? area[0] : orig, aJa = area ? area[1] : orig;
+    return [aEn + ' ' + POS_T[title][0], es, aJa + (area ? '' : ' ') + POS_T[title][1]];
+  }
   function profileOf(u) {
     var roles = (u.roles || []).slice();
     if (u.admin && CMP.signAll && CMP.me && u.username === CMP.me.username) ALL_ROLES.forEach(function (r) { if (roles.indexOf(r) < 0) roles.push(r); });
     if (roles.indexOf('req') >= 0 && roles.indexOf('rgPic') < 0) roles.push('rgPic');
     var grp = roles.indexOf('padm') >= 0 ? 'padm' : roles.indexOf('buy') >= 0 ? 'buy' : roles.indexOf('pur') >= 0 ? 'pur' : roles.indexOf('req') >= 0 ? 'req' : 'flw';
-    var pos = u.pos || (u.admin ? 'Administrador del sistema' : grp === 'req' ? 'Solicitante' : grp === 'flw' ? 'Aprobador' : 'Compras');
-    return { id: 'u-' + u.username, user: u.username, name: u.name, role: [pos, pos, pos], dept: u.dept || '', roles: roles, grp: grp, admin: !!u.admin };
+    /* role va en el orden del motor [en, es, ja]; el puesto capturado en la hoja se muestra tal cual */
+    var role = u.pos ? posTr(u.pos) : u.admin ? ['System administrator', 'Administrador del sistema', 'システム管理者'] : grp === 'req' ? ['Requester', 'Solicitante', '依頼者'] : grp === 'flw' ? ['Approver', 'Aprobador', '承認者'] : ['Purchasing', 'Compras', '購買'];
+    return { id: 'u-' + u.username, user: u.username, name: u.name, role: role, dept: u.dept || '', roles: roles, grp: grp, admin: !!u.admin };
   }
   function buildIdentity(b) {
     CMP.directory = b.directory || [];
@@ -403,9 +435,9 @@
           } else if (res.status === 'conflict') {
             if (res.col === 'req' && it.base === 0 && res.item && res.item.by === CMP.me.username) { CMP.meta[mk] = { v: res.item.v, by: res.item.by }; CMP.known[mk] = JSON.stringify(it.local); queue('req', res.id, it.local); }
             else if (res.col === 'req' && it.base === 0 && res.item) { renameReq(res.id, it.local); changed = true; }
-            else { applyItem(res.item || { col: res.col, id: res.id, del: true }, true); changed = true; toast('Otro usuario actualizó ' + res.id + '. Se cargó la versión más reciente; revisa y vuelve a intentarlo.', true); }
+            else { applyItem(res.item || { col: res.col, id: res.id, del: true }, true); changed = true; toast(Lx('Otro usuario actualizó ' + res.id + '. Se cargó la versión más reciente; revisa y vuelve a intentarlo.', 'Another user updated ' + res.id + '. The latest version was loaded; review it and try again.', '別のユーザーが ' + res.id + ' を更新しました。最新版を読み込みました。確認して再度お試しください。'), true); }
           } else {
-            toast(res.id + ': ' + (res.error || 'No se guardó'), true);
+            toast(res.id + ': ' + (res.error || Lx('No se guardó', 'Not saved', '保存されませんでした')), true);
             restore(res.col, res.id); changed = true;
           }
         });
@@ -436,7 +468,7 @@
     if (r) { r.id = nid; try { if (S.active === oldId) S.active = nid; S.seq = n; } catch (e) { } }
     var copy = clone(local); copy.id = nid;
     queue('req', nid, copy);
-    toast('El folio ' + oldId + ' ya lo usó otra persona; tu solicitud quedó como ' + nid + '.');
+    toast(Lx('El folio ' + oldId + ' ya lo usó otra persona; tu solicitud quedó como ' + nid + '.', 'Folio ' + oldId + ' was already used by someone else; your request is now ' + nid + '.', '番号 ' + oldId + ' は他の人が使用済みのため、依頼は ' + nid + ' になりました。'));
   }
   function restore(col, id) {
     var mk = col + '|' + id;
@@ -523,16 +555,16 @@
   /* ---------------------------------------------------------------- */
   /* Indicador de guardado                                             */
   /* ---------------------------------------------------------------- */
-  var badge = null;
+  var badge = null, lastPV = false;
   function setStatus(s, msg, pendingView) {
-    status = s;
+    status = s; lastPV = pendingView;
     if (!badge) {
       badge = document.createElement('button'); badge.type = 'button'; badge.id = 'cmp-sync';
       badge.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9000;border:1px solid #d6dee8;background:#fff;color:#334155;border-radius:999px;padding:5px 11px;font:600 12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(15,35,70,.12);cursor:pointer';
       badge.onclick = function () { if (renderPending) softRender(); flush(); pull(); };
       (document.body || document.documentElement).appendChild(badge);
     }
-    var t = s === 'saving' ? '● Guardando…' : s === 'error' ? '⚠ Sin conexión · reintentando' : (renderPending || pendingView) ? '↻ Hay cambios nuevos · actualizar' : '✓ Guardado en el servidor';
+    var t = s === 'saving' ? Lx('● Guardando…', '● Saving…', '● 保存中…') : s === 'error' ? Lx('⚠ Sin conexión · reintentando', '⚠ Offline · retrying', '⚠ 接続なし・再試行中') : (renderPending || pendingView) ? Lx('↻ Hay cambios nuevos · actualizar', '↻ New changes · refresh', '↻ 新しい変更があります・更新') : Lx('✓ Guardado en el servidor', '✓ Saved on the server', '✓ サーバーに保存済み');
     badge.textContent = t; badge.title = msg || '';
     badge.style.color = s === 'error' ? '#b91c1c' : s === 'saving' ? '#a16207' : (renderPending || pendingView) ? '#1d4ed8' : '#15803d';
   }
@@ -543,12 +575,12 @@
   /* Arranque                                                          */
   /* ---------------------------------------------------------------- */
   function boot() {
-    coverMsg('Cargando Compras…', 'Leyendo solicitudes y documentos del servidor');
+    coverMsg(Lx('Cargando Compras…', 'Loading Purchasing…', '購買を読み込み中…'), Lx('Leyendo solicitudes y documentos del servidor', 'Reading requests and documents from the server', 'サーバーから依頼と文書を読み込み中'));
     api('cmpBoot', {}).then(function (b) {
       buildIdentity(b);
       CMP.rev = b.rev || 0;
       var items = b.items || [];
-      coverMsg('Cargando Compras…', 'Descargando firmas y anexos (' + items.length + ' registros)');
+      coverMsg(Lx('Cargando Compras…', 'Loading Purchasing…', '購買を読み込み中…'), Lx('Descargando firmas y anexos (' + items.length + ' registros)', 'Downloading signatures and attachments (' + items.length + ' records)', '署名と添付ファイルをダウンロード中（' + items.length + '件）'));
       return prefetch(items.map(function (i) { return i.data; })).then(function () {
         items.forEach(function (it) { applyItem(it, true); });
         CMP.avatars = CMP.avatars || {};
@@ -562,6 +594,7 @@
       });
     }).then(function () {
       afterEngine();
+      homeBar();
       CMP.ready = true;
       try { hostInit(initMsg); } catch (e) { console.warn('hostInit', e); }
       cover.remove();
@@ -569,7 +602,7 @@
       setInterval(pull, PULL_MS);
     }).catch(function (err) {
       console.error(err);
-      coverMsg('No se pudo cargar Compras', err.message, true);
+      coverMsg(Lx('No se pudo cargar Compras', 'Purchasing could not be loaded', '購買を読み込めませんでした'), err.message, true);
     });
   }
   /* Formatos oficiales (RFQ, Bench Mark, Ringi): se descargan una vez, al primer uso. */
@@ -578,6 +611,20 @@
     if (!formsP) formsP = fetch('assets/formatos-oficiales.b64?' + ENGINE_VER).then(function (r) { if (!r.ok) throw new Error('formatos-oficiales'); return r.text(); }).catch(function (e) { formsP = null; throw e; });
     return formsP;
   };
+  /* V4.0.5 · Botón «Inicio» dentro de la página (antes era una barra del portal que se quedaba fija arriba) */
+  function homeBar() {
+    if (!HOSTED || document.getElementById('cmp-homebar')) return;
+    var st = document.createElement('style');
+    st.textContent = '#cmp-homebar{display:flex;align-items:center;padding:12px 0 0}' +
+      '#cmp-home{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#E2E8F0);background:var(--card,#fff);color:var(--ink,#0F2A4A);font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 15px;border-radius:999px;cursor:pointer;box-shadow:0 1px 2px rgba(15,35,70,.06)}' +
+      '#cmp-home:hover{border-color:#287bd4;color:#287bd4}@media print{#cmp-homebar{display:none}}';
+    document.head.appendChild(st);
+    var bar = document.createElement('div'); bar.id = 'cmp-homebar';
+    bar.innerHTML = '<button type="button" id="cmp-home"><span aria-hidden="true">←</span> <span id="cmp-home-t"></span></button>';
+    var wrap = document.querySelector('.wrap') || document.body; wrap.insertBefore(bar, wrap.firstChild);
+    document.getElementById('cmp-home-t').textContent = Lx('Inicio', 'Home', 'ホーム');
+    document.getElementById('cmp-home').onclick = function () { try { window.parent.KTP.closeModule(); } catch (e) { } };
+  }
   function loadEngine() {   /* V4.0.3: se insertan todos a la vez; async=false conserva el orden de ejecución */
     return Promise.all(ENGINE.map(function (name) {
       return new Promise(function (res, rej) {

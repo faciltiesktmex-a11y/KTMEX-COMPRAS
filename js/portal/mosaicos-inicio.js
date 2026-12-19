@@ -27,9 +27,9 @@ var IT=[['cart',['Solicitud de cotizaciones','Quotation requests','見積依頼'
 ['sup',['Evaluación de proveedores','Supplier evaluation','サプライヤー評価'],"ktBuyGo_('bdash','sup')"],
 ['team',['Gestión de personal','Personnel management','人員管理'],"ktBuyGo_('bdash','roster')"],
 ['rep',['Reporte de compras y ventas','Purchasing & sales report','購買・販売レポート'],"ktBuyGo_('bdash','rep')"],
-['dash',['Dashboard','Dashboard','ダッシュボード'],"ktBuyGo_('dash')"],
+['dash',['Dashboard','Dashboard','ダッシュボード'],"ktBuyGo_('fdash')"],
 ['adm',['Administración','Administration','管理'],"ktAdminOpen_()"]];
-var RQ=[IT[0],['doc',['RFQ','RFQ','RFQ'],"kxRfqGo()"],['po',['Órdenes de compra','Purchase orders','発注書'],"ktBuyGo_('mine')"],['inbox',['Bandejas de entrada','Inbox','受信トレイ'],"ktBuyGo_('inbox')"],['bud',['Presupuesto','Budget','予算'],"ktBuyGo_('budget')"],['dash',['Dashboard','Dashboard','ダッシュボード'],"ktBuyGo_('mine','rdash')"]];
+var RQ=[IT[0],['doc',['RFQ','RFQ','RFQ'],"kxRfqGo()"],['po',['Órdenes de compra','Purchase orders','発注書'],"ktBuyGo_('mine')"],['inbox',['Bandejas de entrada','Inbox','受信トレイ'],"ktBuyGo_('inbox')"],['bud',['Presupuesto','Budget','予算'],"ktBuyGo_('budget')"],['dash',['Dashboard','Dashboard','ダッシュボード'],"ktBuyGo_('fdash')"]];
 var AP=IT; /* aprobadores: el menú lo decide la matriz de accesos */
 function requester(){ try{ return KTP.homeMode()==='r'; }catch(e){ return false; } }
 function lg(){ try{ var l=(typeof LANG!=='undefined'&&LANG)||localStorage.getItem('ktmex_lang')||'es'; return l==='en'?1:l==='ja'?2:0; }catch(e){return 0;} }
