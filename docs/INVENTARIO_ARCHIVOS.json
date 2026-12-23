@@ -1,5 +1,5 @@
 {
- "version": "4.0.5",
+ "version": "4.0.7",
  "archivos": [
   {
    "path": "assets/formatos-oficiales.b64",
@@ -95,7 +95,7 @@
   },
   {
    "path": "js/core/datos.js",
-   "bytes": 50714
+   "bytes": 52058
   },
   {
    "path": "js/motor/01-turnos.js",
@@ -107,7 +107,7 @@
   },
   {
    "path": "js/motor/03-modulos.js",
-   "bytes": 1083951
+   "bytes": 1085236
   },
   {
    "path": "js/motor/04-rfq-facturas.js",
@@ -147,7 +147,7 @@
   },
   {
    "path": "js/motor/13-gastos.js",
-   "bytes": 30624
+   "bytes": 66726
   },
   {
    "path": "js/portal/autoria.js",
@@ -187,7 +187,7 @@
   },
   {
    "path": "js/portal/novedades.js",
-   "bytes": 23835
+   "bytes": 25715
   },
   {
    "path": "js/portal/nucleo.js",

@@ -6,6 +6,12 @@
   if(window.KXREL) return;
   /* Para publicar una actualización nueva: agregar un objeto AL INICIO de REL (el primero es la revisión vigente). */
   var REL=[
+   {v:'4.0.7',rev:1,date:'2026-12-22',title:['Desempeño de Compras','Purchasing performance','購買の実績'],items:[
+     ['Administración de Compras ve cómo va cada comprador: estatus, carga abierta, porcentaje a tiempo, días en Compras y causas del atraso.','Purchasing Administration sees how each buyer is doing: status, open workload, on-time percentage, days in Purchasing and causes of delay.','購買管理は各購買担当者の状況（ステータス・未完了・納期遵守率・購買日数・遅延原因）を確認できます。'],
+     ['Cada comprador ve sus solicitudes por área y por usuario, con sus pendientes y atrasos.','Each buyer sees their requests by area and by user, with pending items and delays.','各購買担当者は部署別・依頼者別の依頼と未完了・遅延を確認できます。']]},
+   {v:'4.0.6',rev:1,date:'2026-12-22',title:['Estatus de órdenes de compra','Purchase order status','発注書のステータス'],items:[
+     ['El Dashboard muestra el estatus de las órdenes de compra contra la fecha requerida: a tiempo, en riesgo, atrasadas y entregadas, con las causas del atraso.','The Dashboard shows purchase order status against the required date: on time, at risk, delayed and delivered, with the causes of delay.','ダッシュボードに希望日に対する発注書のステータス（期限内・リスク・遅延・納品済）と遅延の原因を表示します。'],
+     ['Compras registra la PO (número, emisión y fecha promesa) y el solicitante o Compras marcan «Recibido» y el motivo del atraso.','Purchasing records the PO (number, issue and promised date) and the requester or Purchasing marks «Received» and the reason for the delay.','購買がPO（番号・発行日・約束日）を登録し、依頼者または購買が「受領」と遅延理由を登録します。']]},
    {v:'4.0.5',rev:1,date:'2026-12-19',title:['Dashboard de gastos e inversiones','Spending and investment dashboard','費用・投資ダッシュボード'],items:[
      ['Nuevo Dashboard: presupuesto, monto cotizado por día y por mes, y lo pagado; Contabilidad registra el pago al terminar cada proceso.','New Dashboard: budget, quoted amount by day and month, and what was paid; Accounting records the payment when each process is completed.','新ダッシュボード：予算、日別・月別の見積額、支払額。各プロセス完了時に経理が支払を登録します。'],
      ['La bandeja tiene «Crear -1K» y «Crear +1K» para todos los que pueden solicitar; se retiró la ventana vieja de solicitudes de cotización.','The inbox has «Create -1K» and «Create +1K» for everyone who can request; the old quotation-request window was removed.','受信箱に「-1K作成」「+1K作成」を表示。旧見積依頼画面は廃止しました。'],

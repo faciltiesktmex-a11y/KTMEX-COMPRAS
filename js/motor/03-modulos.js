@@ -1123,10 +1123,13 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   const L3=(a,b,c)=>{const l=S.lang||'es';return l==='en'?a:(l==='ja'?c:b);};
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const PAL=['#2a78d6','#0e9f6e','#c2410c','#7c3aed','#b45309','#0f766e','#be185d','#4338ca'];
-  function areas(){ try{ const a=window.parent.KT_AREA_LIST?window.parent.KT_AREA_LIST():[]; return a.length?a:['Facilities']; }catch(e){ return ['Facilities']; } }
+  function areas(){ try{ const a=window.ktAreas?window.ktAreas.list():[]; return a.length?a:['Facilities']; }catch(e){ return ['Facilities']; } }
   const bks=()=>BUYERS.filter(b=>b.k!=='karina').map(b=>b.k);
+  /* V4.0.7: el reparto inicial no le da áreas al ADMIN de pruebas; solo Administración de Compras edita las áreas */
+  const bksDef=()=>{ const r=BUYERS.filter(b=>b.k!=='karina'&&!b.adm).map(b=>b.k); return r.length?r:bks(); };
+  const puedeAsignar=()=>{ try{ return !!window.cmpPadm(profile()); }catch(e){ return false; } };
   function defMap(){
-    const m={}, ks=bks(), A=areas(); let i=0;
+    const m={}, ks=bksDef(), A=areas(); let i=0;
     if(A.indexOf('Facilities')>=0) m['Facilities']='maria';
     A.forEach(a=>{ if(m[a]) return; m[a]=ks[i%ks.length]; i++; });
     return m;
@@ -1137,9 +1140,16 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   const clientsOf=k=>{ const m=load(); return areas().filter(a=>m[a]===k); };
   window.ktBuyerAreas=load; window.ktBuyerClients=clientsOf;
 
-  /* el comprador de una requisición sigue al área del solicitante, si no se asignó a mano */
+  /* V4.0.7 · Comprador de una requisición: el asignado a mano; si no, quien la trabajó (Benchmark/RFQ, cotización -1K,
+     PO o recepción en Compras); si nadie la ha tomado, el comprador del área (departamento) del solicitante.
+     Lo usan el alcance de cada comprador, el seguimiento y el desempeño de Compras del Dashboard. */
+  const nrmB=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  window.ktWorkedBy=function(r){ try{ const q=r.rfq||{}, sg=q.sigs||{}, L=BUYERS.filter(b=>b.k!=='karina');
+    const c=[q.buyer, sg.bmStaff&&sg.bmStaff.name, r.bq&&r.bq.by, r.po&&r.po.by, sg.pur&&sg.pur.name];
+    for(let i=0;i<c.length;i++){ const k=nrmB(c[i]); if(!k) continue; const f=L.find(b=>nrmB(b.name)===k); if(f) return f; } }catch(e){} return null; };
+  window.ktAreaBuyer=function(r){ try{ if(!window.ktAreas) return null; const a=r.dept?window.ktAreas.label(r.dept):((window.ktAreas.of(r.requester)||{}).label); if(!a) return null; const k=load()[a]; return BUYERS.find(b=>b.k===k)||null; }catch(e){ return null; } };
   if(typeof reqBuyer==='function'){ const rb0=reqBuyer;
-    reqBuyer=function(r){ try{ if(!r.buyerK&&r.requester&&window.parent.KT_AREA_OF){ const a=window.parent.KT_AREA_OF(r.requester); if(a&&a.label){ const k=load()[a.label]; const f=BUYERS.find(b=>b.k===k); if(f) return f; } } }catch(e){} return rb0(r); }; }
+    reqBuyer=function(r){ try{ if(!r.buyerK){ const f=window.ktWorkedBy(r)||window.ktAreaBuyer(r); if(f) return f; } }catch(e){} return rb0(r); }; }
 
   const css=document.createElement('style'); css.textContent=`
   .pcx{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:18px!important;padding:0!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -1187,9 +1197,9 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   document.head.appendChild(css);
 
   function areaStats(label){
-    let info={code:'',people:0}; try{ info=window.parent.KT_AREA_INFO(label); }catch(e){}
+    let info={code:'',people:0}; try{ info=window.ktAreas.info(label); }catch(e){}
     const ls=(info.code&&BY_DEPT[info.code])||[]; let plan=0,real=0; ls.forEach(l=>{ plan+=sum(l.plan); real+=sum(l.real); });
-    let rq=0; try{ (S.reqs||[]).forEach(r=>{ const a=r.requester&&window.parent.KT_AREA_OF(r.requester); if(a&&a.label===label) rq++; }); }catch(e){}
+    let rq=0; try{ (S.reqs||[]).forEach(r=>{ const a=r.dept?{label:window.ktAreas.label(r.dept)}:(r.requester&&window.ktAreas.of(r.requester)); if(a&&a.label===label) rq++; }); }catch(e){}
     return {label,code:info.code,people:info.people,plan,real,pct:plan?real/plan:null,rq,lines:ls.length};
   }
   function clientRows(cl){
@@ -1208,7 +1218,7 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
      +'<div class="pc-band"><span class="pc-st" style="background:'+st[2]+';color:'+st[1]+'">'+E(t(st[0]))+'</span></div>'
      +'<div class="pc-av">'+avatarHTML(p,68)+'</div>'
      +'<div class="pc-b"><div><div class="pc-nm">'+E(b.name)+(isMe?' <span class="pill info">'+E(t('bd.me'))+'</span>':'')+'</div><div class="pc-rl">'+E(b.role[LIDX[S.lang]])+'</div></div>'
-     +'<div><div class="pc-sec"><span>'+E(L3('Clients · areas','Clientes · áreas','担当部署'))+'</span><button type="button" class="pc-ed" data-pcareas="'+E(b.k)+'">✎ '+E(L3('Edit','Editar','編集'))+'</button></div>'+chips+(cl.length&&cr.tp?'<div class="pc-sum">'+E(L3('Budget of its areas','Presupuesto de sus áreas','担当部署の予算'))+': <b>'+dM(cr.tp)+'</b> · '+E(L3('used','usado','消化'))+' <b>'+Math.round(cr.tr/cr.tp*100)+'%</b></div>':'')+'</div>'
+     +'<div><div class="pc-sec"><span>'+E(L3('Clients · areas','Clientes · áreas','担当部署'))+'</span>'+(puedeAsignar()?'<button type="button" class="pc-ed" data-pcareas="'+E(b.k)+'">✎ '+E(L3('Edit','Editar','編集'))+'</button>':'')+'</div>'+chips+(cl.length&&cr.tp?'<div class="pc-sum">'+E(L3('Budget of its areas','Presupuesto de sus áreas','担当部署の予算'))+': <b>'+dM(cr.tp)+'</b> · '+E(L3('used','usado','消化'))+' <b>'+Math.round(cr.tr/cr.tp*100)+'%</b></div>':'')+'</div>'
      +'<div class="pc-3"><div class="pc-k"><b>'+(xs?xs.pos.size:0)+'</b><span>'+E(t('bd.pc.po'))+'</span></div><div class="pc-k"><b>'+dM(svT)+'</b><span>'+E(t('bd.pc.sav'))+'</span></div><div class="pc-k"><b>'+(xs?dM(xs.spend):'—')+'</b><span>'+E(t('bd.pc.spend'))+'</span></div></div>'
      +(window.ktWl?(function(){ const W=window.ktWl.sum(b.id); return '<div><div class="pc-row"><span class="muted">'+E(L3('Workload (matrix)','Carga de trabajo (matriz)','業務負荷(マトリクス)'))+'</span><b>'+W.h.toFixed(1)+' h/'+E(L3('wk','sem','週'))+' · '+W.i.toFixed(1)+'</b></div><div class="pc-bar"><i style="width:'+W.pct+'%;background:'+window.ktWl.color(W.raw)+'"></i></div></div>'; })():'')
      +'<div><div class="pc-row"><span class="muted">'+E(t('bd.pc.ot'))+'</span><b>'+dP(ot)+'</b></div><div class="pc-bar"><i style="width:'+Math.min(100,ot*100)+'%;background:#16a34a"></i></div></div>'
@@ -1226,7 +1236,7 @@ window.KT_PDFJS={"lib": "H4sIAAwFEmsC/8y961Lj2LYu+P88hdFamyUlwviGATudbCeQlexKIDc
   /* editor de áreas por comprador */
   document.addEventListener('click',function(e){
     const bt=e.target.closest&&e.target.closest('[data-pcareas]'); if(!bt) return;
-    e.stopPropagation(); e.preventDefault();
+    e.stopPropagation(); e.preventDefault(); if(!puedeAsignar()) return;
     const k=bt.dataset.pcareas, b=BUYERS.find(x=>x.k===k), m=load(), A=areas(), name=id=>{const f=BUYERS.find(x=>x.k===id);return f?f.name.split(' ').slice(0,2).join(' '):'';};
     const ov=document.createElement('div'); ov.id='pcModal';
     ov.innerHTML='<div class="pm"><h3>'+E(L3('Areas served by ','Áreas que atiende ','担当部署：'))+E(b.name)+'</h3><p>'+E(L3('These are the departments of the approval flow this buyer purchases for. Checking an area owned by another buyer moves it here.','Son los departamentos del flujo de aprobación para los que compra. Si marcas un área de otro comprador, se le quita a él y pasa a este.','承認フローで購買を担当する部署です。'))+'</p><div class="pl">'

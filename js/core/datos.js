@@ -12,7 +12,7 @@
   /* Archivos del motor, en el orden en que deben ejecutarse. */
   var ENGINE = ['01-turnos', '02-nucleo', '03-modulos', '04-rfq-facturas', '05-bandeja', '06-benchmark', '07-controles',
     '08-ringi', '09-estilos-bandeja', '10-personalizacion', '11-visor', '13-gastos', '12-arranque'];   /* V4.0.5: 13-gastos antes del primer render */
-  var ENGINE_VER = 'v4.0.5';
+  var ENGINE_VER = 'v4.0.7';
   /* V4.0.4 · Idioma de los mensajes propios de esta capa (portada de carga, estado de guardado, avisos) */
   function LG() { try { if (typeof S !== 'undefined' && S && S.lang) return S.lang; } catch (e) { } try { return (initMsg && initMsg.lang) || window.parent.localStorage.getItem('ktmex_lang') || 'es'; } catch (e) { return 'es'; } }
   function Lx(es, en, ja) { var l = LG(); return l === 'en' ? en : l === 'ja' ? ja : es; }
@@ -233,7 +233,7 @@
     var V23 = ['maria', 'osvaldo', 'karina', 'oscar', 'grecia', 'daniel', 'jose', 'inagaki', 'lilian', 'pedro'];
     var buyerKey = function (un) { var parts = String(un || '').split('.'); for (var i = 0; i < parts.length; i++) if (V23.indexOf(parts[i]) >= 0) return parts[i]; return String(un || ''); };
     CMP.buyers = CMP.directory.filter(function (u) { return (u.roles || []).indexOf('buy') >= 0; }).map(function (u) {
-      var p = profileOf(u); return { k: buyerKey(u.username), rt: String(u.name).split(' ')[0], sv: u.name, id: p.id, name: u.name, w: 1, role: p.role, roles: p.roles.slice() };
+      var p = profileOf(u); return { k: buyerKey(u.username), rt: String(u.name).split(' ')[0], sv: u.name, id: p.id, name: u.name, w: 1, role: p.role, roles: p.roles.slice(), adm: !!u.admin };
     });
     var flows = b.flows || [];
     /* V4.0: CMP_FLUJOS puede traer usuarios o nombres de persona (los escribe el editor de flujos). */
@@ -268,6 +268,23 @@
     CMP.directory.forEach(function (u) { var N = String(u.name).toUpperCase(); ald.names.push(N); if (u.dept) ald.dept[N] = deptName(u.dept); });
     CMP.flowRows.forEach(function (f) { var up = function (v) { return v === 'SKIP' ? 'SKIP' : String(v || '').toUpperCase(); }; ald.mx[String(f.n).toUpperCase()] = [up(f.a[0]), up(f.a[1]), up(f.a[2]), '', up(f.a[4]), up(f.a[5]), '']; });
     window.CMP_BOOT = { meId: CMP.meId, profiles: CMP.profiles, buyers: CMP.buyers, ald: ald };
+    /* V4.0.7 · Áreas = departamentos del directorio. Las usan la asignación de compradores por área
+       (perfiles de compradores) y el desempeño de Compras del Dashboard. Antes se pedían al portal V2.3, que ya no existe.
+       Nombre propio a propósito: KT_AREA_OF activaría la validación de presupuesto de Facilities, que sigue apagada. */
+    var areaLabel = function (c) { var d = depts.filter(function (x) { return x.code === c; })[0]; return d ? String(d.name) : String(c || ''); };
+    window.ktAreas = { label: areaLabel };
+    window.ktAreas.of = function (name) {
+      var k = norm(name), u = CMP.directory.filter(function (x) { return norm(x.name) === k; })[0];
+      return u && u.dept ? { label: areaLabel(u.dept), code: u.dept } : null;
+    };
+    window.ktAreas.list = function () {
+      var codes = []; CMP.directory.forEach(function (u) { if (u.dept && codes.indexOf(u.dept) < 0) codes.push(u.dept); });
+      return codes.map(areaLabel).sort(function (a, b) { return a.localeCompare(b); });
+    };
+    window.ktAreas.info = function (label) {
+      var code = ''; CMP.directory.forEach(function (u) { if (!code && u.dept && areaLabel(u.dept) === label) code = u.dept; });
+      return { code: code, people: CMP.directory.filter(function (u) { return code && u.dept === code; }).length };
+    };
     /* V4.0.2 · Aprobación de solicitudes menores a 20,000 MXN: la aprueba el gerente del área del solicitante
        (columna mgr / A3 de CMP_FLUJOS; si está en SKIP o vacía, quien tenga «Libera solicitudes» en su departamento)
        y después pasa a Compras. El motor de aprobación lo usa a través de ktAreaChain_ (03-modulos). */

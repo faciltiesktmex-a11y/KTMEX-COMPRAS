@@ -191,7 +191,7 @@ const KTP = (function () {
   /* V4.0.3 · Un solo motor por sesión. Antes cada ventana recargaba el motor completo (≈4 MB de código) y volvía a pedir
      todos los datos al servidor; ahora el motor se carga una vez (en segundo plano después de entrar) y las ventanas
      solo cambian de pestaña dentro de él. Al cambiar de ventana pide al servidor únicamente lo que cambió. */
-  const ENGINE_URL = 'compras-app.html?v=4.0.5';
+  const ENGINE_URL = 'compras-app.html?v=4.0.7';
   function loadEngine(want) {
     const f = $('compras-frame'); if (!f || !SESSION) return;
     st.frameUser = SESSION.user.username; st.frameReady = false; st.initSent = false; st.gotoAfter = null;
